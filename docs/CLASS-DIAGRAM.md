@@ -1,0 +1,936 @@
+# Class Diagram — Nangor Blast
+
+IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 17 Nov 2026
+
+Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
+
+- Diagrams 2 and 3 are **implemented** and drawn from the code.
+- Diagrams 4–6 are **planned**: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
+
+## Legend
+
+| Notation | Meaning |
+| --- | --- |
+| `A <\|-- B` | B extends A (inheritance) |
+| `A <\|.. B` | B implements interface A |
+| `A o-- B` | A holds B (aggregation); numbers are multiplicities |
+| `A --> B` | A uses B |
+| `A ..> B` | A creates or depends on B |
+| `<<interface>>`, `<<abstract>>`, `<<enumeration>>`, `<<record>>` | Kind of type |
+| `planned` | Not implemented yet |
+| `+` public, `#` protected, `-` private | Visibility |
+
+## 1. Overview — packages and MVC
+
+Each stream depends only on `core`. Only `engine` knows the concrete classes and wires them together (`engine.Wiring`).
+
+```mermaid
+flowchart TB
+    subgraph View["View"]
+        cli["view.cli<br/>Lanterna terminal"]
+        gui["view.gui<br/>JavaFX window"]
+    end
+    subgraph Controller["Controller"]
+        input["input<br/>keys → Command"]
+        engine["engine<br/>loop · states · rules wiring"]
+    end
+    subgraph Model["Model"]
+        core["core<br/>shared contracts"]
+        player["player + bomb<br/>Arthuro"]
+        enemy["enemy<br/>Arion"]
+        world["world + editor<br/>Vinandiar"]
+    end
+
+    cli -- "reads GameSnapshot" --> core
+    gui -- "reads GameSnapshot" --> core
+    input --> core
+    engine --> core
+    engine -. "wires" .-> player
+    engine -. "wires" .-> enemy
+    engine -. "wires" .-> world
+    player --> core
+    enemy --> core
+    world --> core
+```
+
+## 2. Core contracts (implemented)
+
+### 2a. Entities, tiles, and the world
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Entity {
+        <<abstract>>
+        #Position position
+        #boolean active
+        +position() Position
+        +isActive() boolean
+        +deactivate()
+        +kind()* EntityKind
+        +sprite()* SpriteId
+        +update(double dt, GameWorld world)*
+        +blocks(Entity mover) boolean
+        +onHit(DamageSource source, GameWorld world)
+        +asPlayer() Optional~PlayerAgent~
+        +asHostile() Optional~Hostile~
+        +asCollectible() Optional~Collectible~
+    }
+
+    class PowerUpReceiver {
+        <<interface>>
+        +increaseBombCapacity()
+        +increaseBlastRange()
+        +increaseSpeed()
+        +unlockRemote()
+        +addLife()
+    }
+
+    class PlayerAgent {
+        <<interface>>
+        +playerId() int
+        +direction() Direction
+        +lives() int
+        +isInvulnerable() boolean
+        +bombCapacity() int
+        +activeBombs() int
+        +blastRange() int
+        +speed() double
+        +isRemoteUnlocked() boolean
+        +selectedBomb() BombType
+        +requestMove(Direction, GameWorld)
+        +placeBomb(GameWorld)
+        +selectBomb(BombType)
+        +detonateRemote(GameWorld)
+    }
+
+    class Hostile {
+        <<interface>>
+        +isBoss() boolean
+        +health() int
+        +maxHealth() int
+        +scoreValue() int
+        +phase() int
+        +isVulnerable() boolean
+        +requiredForWin() boolean
+        +dealsContactDamage() boolean
+    }
+
+    class Collectible {
+        <<interface>>
+        +collect(PlayerAgent, GameWorld)
+    }
+
+    class DamageSource {
+        <<interface>>
+        +kind() DamageKind
+        +activationId() long
+        +bossDamage() int
+        +breaksReinforced() boolean
+        +ownerId() int
+    }
+
+    class Tile {
+        <<interface>>
+        +isWalkable() boolean
+        +onExplosion(DamageSource) TileReaction
+        +onEnter(Entity) MoveEffect
+        +sprite() SpriteId
+        +afterDestroyed() Tile
+    }
+
+    class GameWorld {
+        <<interface>>
+        +width() int
+        +height() int
+        +inBounds(Position) boolean
+        +tileAt(Position) Tile
+        +isWalkable(Position) boolean
+        +isBlocked(Position, Entity) boolean
+        +entitiesAt(Position) List~Entity~
+        +entities(EntityKind) List~Entity~
+        +players() List~PlayerAgent~
+        +spawn(Entity)
+        +destroyBlock(Position)
+        +damageAt(Position, DamageSource)
+        +nearestFreeTile(Position, Entity) Optional~Position~
+        +exitPosition() Position
+        +nextActivationId() long
+        +random() Random
+        +events() EventBus
+    }
+
+    class Grid~T~ {
+        -int width
+        -int height
+        -List~T~ cells
+        +of(int, int, Function)$ Grid~T~
+        +get(Position) T
+        +set(Position, T)
+        +inBounds(Position) boolean
+        +neighbors(Position) List~Position~
+        +positions() List~Position~
+        +copy() Grid~T~
+    }
+
+    class Position {
+        <<record>>
+        +int x
+        +int y
+        +translate(Direction) Position
+        +translate(Direction, int) Position
+        +manhattan(Position) int
+        +chebyshev(Position) int
+    }
+
+    class MapData {
+        <<record>>
+        +String name
+        +Grid~Tile~ tiles
+        +Position playerSpawn
+        +List~Position~ enemySpawns
+        +Position bossSpawn
+        +Position exit
+        +List~Entity~ items
+    }
+
+    PowerUpReceiver <|-- PlayerAgent
+    Entity ..> GameWorld : update(dt, world)
+    Entity ..> DamageSource : onHit
+    Tile ..> DamageSource : onExplosion
+    GameWorld o-- "1" Grid
+    MapData o-- "1" Grid : tiles
+    MapData o-- "5" Position : enemySpawns
+    Grid o-- "140" Tile : 14 x 10
+```
+
+### 2b. Stream plug-in points, events, input, and views
+
+```mermaid
+classDiagram
+    direction LR
+
+    class MapLoader {
+        <<interface>>
+        +load(Path) MapData
+    }
+    class MapValidator {
+        <<interface>>
+        +validate(MapData)
+    }
+    class PlayerFactory {
+        <<interface>>
+        +createPlayer(int playerId, Position spawn) PlayerAgent
+    }
+    class EnemyFactory {
+        <<interface>>
+        +createNormalEnemy(int index, Position spawn, MapData) Entity
+        +createBoss(Position spawn, MapData) Entity
+    }
+    class GameSystem {
+        <<interface>>
+        +install(GameWorld)
+    }
+
+    class EventBus {
+        -List~Subscription~ subscriptions
+        +subscribe(Class~E~, Listener~E~)
+        +publish(GameEvent)
+        +clear()
+    }
+    class Listener~E~ {
+        <<interface>>
+        +on(E event)
+    }
+    class GameEvent {
+        <<interface>>
+    }
+    class Events {
+        BombPlaced
+        BombExploded
+        BlockDestroyed
+        EnemyDefeated
+        PlayerDamaged
+        PlayerRespawned
+        PowerUpCollected
+        BossPhaseChanged
+        GameEnded
+    }
+    EventBus o-- "*" Listener
+    EventBus ..> GameEvent : delivers
+    GameEvent <|.. Events : 9 records
+
+    class Command {
+        <<interface>>
+        +playerId() int
+        +execute(PlayerAgent, GameWorld)
+    }
+    class InputEvent {
+        <<record>>
+        +Key key
+        +char character
+    }
+    class InputSource {
+        <<interface>>
+        +poll() Optional~InputEvent~
+    }
+    class View {
+        <<interface>>
+        +render(GameSnapshot)
+        +close()
+    }
+    class GameSnapshot {
+        <<record>>
+        +long sequence
+        +GameState state
+        +Screen screen
+        +List~SpriteId~ cells
+        +List~PlayerHud~ players
+        +Optional~BossHud~ boss
+        +int score
+        +int timeLeft
+        +String message
+    }
+    InputSource ..> InputEvent
+    View ..> GameSnapshot
+```
+
+### 2c. Enumerations and exceptions
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Direction {
+        <<enumeration>>
+        UP
+        DOWN
+        LEFT
+        RIGHT
+        +opposite() Direction
+    }
+    class BombType {
+        <<enumeration>>
+        NORMAL
+        PUMPED
+        REMOTE
+    }
+    class GameState {
+        <<enumeration>>
+        MENU
+        PLAYING
+        PAUSED
+        WIN
+        LOSE
+        +isOver() boolean
+    }
+    class EntityKind {
+        <<enumeration>>
+        PLAYER
+        ENEMY
+        BOSS
+        BOMB
+        EXPLOSION
+        POWER_UP
+    }
+    class DamageKind {
+        <<enumeration>>
+        EXPLOSION
+        BOSS_ATTACK
+        ENEMY_CONTACT
+        HAZARD
+    }
+    class TileReaction {
+        <<enumeration>>
+        CONTINUE
+        STOP
+        DESTROY
+    }
+    class MoveEffect {
+        <<enumeration>>
+        NONE
+        SLIDE
+    }
+
+    class Exception
+    class NangorBlastException
+    class MapLoadException
+    class InvalidMapException
+    class InvalidConfigException
+    Exception <|-- NangorBlastException
+    NangorBlastException <|-- MapLoadException
+    NangorBlastException <|-- InvalidMapException
+    NangorBlastException <|-- InvalidConfigException
+```
+
+`SpriteId` (21 values, one per drawable object) is also in `core`; its glyphs and colors are in `docs/DESIGN.md`.
+
+## 3. Engine, input, and views — Taufiq (implemented)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Game {
+        -MapData currentMap
+        -Grid~Tile~ tiles
+        -List~PlayerAgent~ players
+        -Map~EntityKind, List~Entity~~ entities
+        -EventBus events
+        -ScoreKeeper score
+        -GameTimer timer
+        -GameState gameState
+        +player() PlayerAgent
+        +enemies() List~Entity~
+        +bombs() List~Entity~
+        +explosions() List~Entity~
+        +blocks() Grid~Tile~
+        +powerUps() List~Entity~
+        +score() int
+        +timer() int
+        +gameState() GameState
+    }
+    class GameWorld {
+        <<interface>>
+    }
+    GameWorld <|.. Game
+
+    class GameLoop {
+        -GameSession session
+        -Queue~InputEvent~ inputs
+        -AtomicReference~GameSnapshot~ latest
+        -CountDownLatch finished
+        -boolean stopRequested
+        +submit(InputEvent)
+        +latestSnapshot() GameSnapshot
+        +start()
+        +stop()
+    }
+    class GameSession {
+        -SessionState state
+        -Game game
+        -KeyBindings bindings
+        +handle(InputEvent)
+        +tick(double dt)
+        +snapshot() GameSnapshot
+    }
+    class SessionState {
+        <<interface>>
+        +gameState() GameState
+        +screen() Screen
+        +handle(GameSession, InputEvent)
+        +tick(GameSession, double)
+    }
+    class MenuState {
+        <<abstract>>
+        -List~String~ options
+        +choose(GameSession, int)*
+    }
+    class MainMenu
+    class HowToPlay
+    class Playing
+    class Paused
+    class GameOver {
+        -GameState result
+    }
+    SessionState <|.. MenuState
+    SessionState <|.. HowToPlay
+    SessionState <|.. Playing
+    MenuState <|-- MainMenu
+    MenuState <|-- Paused
+    MenuState <|-- GameOver
+
+    class GameInitializer {
+        -GameModules modules
+        +newGame(Path) Game
+    }
+    class GameModules {
+        <<record>>
+        +MapLoader mapLoader
+        +MapValidator mapValidator
+        +PlayerFactory playerFactory
+        +EnemyFactory enemyFactory
+        +List~GameSystem~ systems
+    }
+    class Wiring {
+        +defaultModules()$ GameModules
+    }
+    class ScoreKeeper {
+        -int score
+        +applyWinBonus(int lives, int seconds)
+    }
+    class GameTimer {
+        -double remaining
+        +advance(double dt)
+        +isExpired() boolean
+    }
+    class EndCondition {
+        +evaluate(Game)$ Optional~GameState~
+    }
+    class SnapshotBuilder {
+        +mapView(Game)$ MapView
+    }
+    class EventLogger
+    class GameSystem {
+        <<interface>>
+    }
+    GameSystem <|.. EventLogger
+
+    class KeyBindings {
+        -Map~InputEvent, Binding~ byKey
+        +toCommand(InputEvent, int playerId) Optional~Command~
+        +isPause(InputEvent) boolean
+    }
+    class Command {
+        <<interface>>
+    }
+    class Move {
+        <<record>>
+        +int playerId
+        +Direction direction
+    }
+    class PlaceBomb {
+        <<record>>
+    }
+    class SelectBomb {
+        <<record>>
+        +BombType type
+    }
+    class Detonate {
+        <<record>>
+    }
+    Command <|.. Move
+    Command <|.. PlaceBomb
+    Command <|.. SelectBomb
+    Command <|.. Detonate
+    KeyBindings ..> Command : creates
+
+    class Runner {
+        +run(GameLoop, InputSource, View, int fps)$
+    }
+    class View {
+        <<interface>>
+    }
+    class InputSource {
+        <<interface>>
+    }
+    class CliView {
+        -Terminal terminal
+        -CliRenderer renderer
+    }
+    class CliRenderer {
+        +draw(TextGraphics, TerminalSize, GameSnapshot)
+    }
+    class GuiLauncher {
+        +launch(GameLoop, GameConfig)$
+    }
+    class GuiRenderer
+    class Palette {
+        +style(SpriteId)$ Style
+    }
+    View <|.. CliView
+    InputSource <|.. CliView
+    CliView o-- "1" CliRenderer
+    GuiLauncher o-- "1" GuiRenderer
+    CliRenderer ..> Palette
+    GuiRenderer ..> Palette
+
+    GameLoop o-- "1" GameSession
+    GameSession o-- "1" SessionState
+    GameSession o-- "0..1" Game
+    GameSession --> KeyBindings
+    GameSession --> GameInitializer
+    GameInitializer o-- "1" GameModules
+    Wiring ..> GameModules : builds
+    GameInitializer ..> Game : builds
+    Game o-- "1" ScoreKeeper
+    Game o-- "1" GameTimer
+    Game ..> EndCondition
+    GameSession ..> SnapshotBuilder
+    Runner --> GameLoop
+    Runner --> View
+    Runner --> InputSource
+    GuiLauncher --> GameLoop
+```
+
+`engine.stub` holds placeholders (`StubPlayer`, `StubEnemy`, `StubTile`, `StubMapLoader`, `StubMapValidator`) so the game runs before the other streams land. Each is deleted when its stream replaces it in `Wiring`.
+
+## 4. Player & Arsenal — Arthuro (planned)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Entity {
+        <<abstract>>
+    }
+    class PlayerAgent {
+        <<interface>>
+    }
+    class DamageSource {
+        <<interface>>
+    }
+    class PlayerFactory {
+        <<interface>>
+    }
+
+    class Player {
+        <<planned>>
+        -int playerId
+        -Direction direction
+        -int lives
+        -int bombCapacity
+        -int activeBombs
+        -int blastRange
+        -double speed
+        -boolean invulnerable
+        -double invulnerableTimer
+        -boolean remoteUnlocked
+        -BombType selectedBomb
+        -Position spawn
+        +requestMove(Direction, GameWorld)
+        +placeBomb(GameWorld)
+        +detonateRemote(GameWorld)
+        +onHit(DamageSource, GameWorld)
+        -respawn(GameWorld)
+    }
+    class DefaultPlayerFactory {
+        <<planned>>
+    }
+    Entity <|-- Player
+    PlayerAgent <|.. Player
+    PlayerFactory <|.. DefaultPlayerFactory
+    DefaultPlayerFactory ..> Player : creates
+
+    class Bomb {
+        <<abstract · planned>>
+        #BombType type
+        #PlayerAgent owner
+        #double fuseTime
+        #int blastRange
+        +detonate(GameWorld)
+        +kick(Direction)
+        #bossDamage()* int
+        #breaksReinforced()* boolean
+    }
+    class NormalBomb {
+        <<planned>>
+        fuse 3 s
+    }
+    class PumpedBomb {
+        <<planned>>
+        fuse 4.5 s, range +2 max 7
+    }
+    class RemoteBomb {
+        <<planned>>
+        no fuse
+    }
+    class BombFactory {
+        <<planned>>
+        +create(BombType, PlayerAgent, Position)$ Bomb
+    }
+    class Explosion {
+        <<planned>>
+        -int blastRange
+        -double duration
+        -PlayerAgent owner
+        -long activationId
+        -Set~Position~ area
+        +spread(GameWorld)
+    }
+
+    Entity <|-- Bomb
+    Bomb <|-- NormalBomb
+    Bomb <|-- PumpedBomb
+    Bomb <|-- RemoteBomb
+    BombFactory ..> Bomb : creates
+    Entity <|-- Explosion
+    DamageSource <|.. Explosion
+    Bomb ..> Explosion : produces 1
+    Player "1" o-- "0..3" Bomb : active bombs
+```
+
+- Bomb Kick (B02) is `Bomb.kick(Direction)`: a kicked bomb moves each tick until blocked while its fuse keeps running.
+- Co-op (B04) reuses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` already holds `List<PlayerAgent>`.
+
+## 5. Enemies — Arion (planned)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Entity {
+        <<abstract>>
+    }
+    class Hostile {
+        <<interface>>
+    }
+    class EnemyFactory {
+        <<interface>>
+    }
+
+    class Enemy {
+        <<abstract · planned>>
+        #int health
+        #double speed
+        #int scoreValue
+        +onHit(DamageSource, GameWorld)
+    }
+    class NormalEnemy {
+        <<planned>>
+        -EnemyBehavior behavior
+    }
+    class Hatchling {
+        <<planned>>
+        always chases
+    }
+    class EnemyBehavior {
+        <<interface · planned>>
+        +nextMove(Enemy, GameWorld) Optional~Direction~
+    }
+    class PatrolBehavior {
+        <<planned>>
+        -List~Position~ path
+        -int index
+    }
+    class ChaseBehavior {
+        <<planned>>
+        -int detectionRange = 3
+        -ChaseState state
+        -PatrolBehavior patrol
+    }
+    class ChaseState {
+        <<enumeration · planned>>
+        PATROL
+        CHASE
+    }
+
+    class BossEnemy {
+        <<abstract · planned>>
+        #int maxHealth
+        #int currentPhase
+        #Direction direction
+        #AttackPattern attackPattern
+        #double attackCooldown
+        #boolean vulnerable
+        #AttackPhase attackPhase
+        #List~Position~ targetTiles
+        #List~AttackPattern~ attacks
+        #chooseAttack(GameWorld) AttackPattern
+    }
+    class AttackPhase {
+        <<enumeration · planned>>
+        IDLE
+        WARNING
+        ATTACKING
+        COOLDOWN
+    }
+    class Mantis {
+        <<planned>>
+        maxHealth 8, phase 2 at 4
+    }
+    class AttackPattern {
+        <<interface · planned>>
+        +canUse(BossEnemy, GameWorld) boolean
+        +targetTiles(BossEnemy, GameWorld) List~Position~
+        +duration(int phase) double
+        +makesVulnerable() boolean
+        +execute(BossEnemy, GameWorld)
+    }
+    class ScytheSwipe {
+        <<planned>>
+        vulnerable after
+    }
+    class JumpSlam {
+        <<planned>>
+        vulnerable after
+    }
+    class Spiderling {
+        <<planned>>
+        summons 3 or 4 Hatchlings
+    }
+    class WallCrawl {
+        <<planned>>
+    }
+    class DefaultEnemyFactory {
+        <<planned>>
+    }
+
+    Entity <|-- Enemy
+    Hostile <|.. Enemy
+    Enemy <|-- NormalEnemy
+    NormalEnemy <|-- Hatchling
+    Enemy <|-- BossEnemy
+    BossEnemy <|-- Mantis
+    NormalEnemy o-- "1" EnemyBehavior
+    EnemyBehavior <|.. PatrolBehavior
+    EnemyBehavior <|.. ChaseBehavior
+    ChaseBehavior o-- "1" PatrolBehavior
+    ChaseBehavior --> ChaseState
+    BossEnemy --> AttackPhase
+    BossEnemy o-- "4" AttackPattern
+    AttackPattern <|.. ScytheSwipe
+    AttackPattern <|.. JumpSlam
+    AttackPattern <|.. Spiderling
+    AttackPattern <|.. WallCrawl
+    Spiderling ..> Hatchling : spawns
+    EnemyFactory <|.. DefaultEnemyFactory
+    DefaultEnemyFactory ..> NormalEnemy : creates 5
+    DefaultEnemyFactory ..> Mantis : creates 1
+```
+
+The boss cycle is `IDLE → WARNING (1 s) → ATTACKING (attack duration) → COOLDOWN (5 s, vulnerable for the first 4 s after Scythe Swipe or Jump Slam)`.
+
+## 6. World & Editor — Vinandiar (planned)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Tile {
+        <<interface>>
+    }
+    class MapLoader {
+        <<interface>>
+    }
+    class MapValidator {
+        <<interface>>
+    }
+    class GameSystem {
+        <<interface>>
+    }
+    class Entity {
+        <<abstract>>
+    }
+    class Collectible {
+        <<interface>>
+    }
+
+    class FloorTile {
+        <<planned>>
+    }
+    class IceTile {
+        <<planned>>
+        onEnter returns SLIDE
+    }
+    class ExitTile {
+        <<planned>>
+    }
+    class Block {
+        <<abstract · planned>>
+        #Position position
+        #boolean active
+        +isWalkable() boolean
+        +afterDestroyed() Tile
+    }
+    class IndestructibleBlock {
+        <<planned>>
+    }
+    class DestructibleBlock {
+        <<planned>>
+        -Optional~PowerUpType~ hiddenPowerUp
+    }
+    class ReinforcedBlock {
+        <<planned>>
+        breaks only if breaksReinforced
+    }
+    Tile <|.. FloorTile
+    Tile <|.. IceTile
+    Tile <|.. ExitTile
+    Tile <|.. Block
+    Block <|-- IndestructibleBlock
+    Block <|-- DestructibleBlock
+    Block <|-- ReinforcedBlock
+
+    class TileFactory {
+        <<planned>>
+        -Map~Character, Supplier~Tile~~ symbols
+        +fromSymbol(char, Position) Tile
+    }
+    class TextMapLoader {
+        <<planned>>
+        +load(Path) MapData
+    }
+    class MapRulesValidator {
+        <<planned>>
+        +validate(MapData)
+        -reachable(MapData) Set~Position~
+    }
+    MapLoader <|.. TextMapLoader
+    MapValidator <|.. MapRulesValidator
+    TextMapLoader --> TileFactory
+
+    class PowerUp {
+        <<planned>>
+        -PowerUpType type
+        +collect(PlayerAgent, GameWorld)
+    }
+    class PowerUpType {
+        <<enumeration · planned>>
+        BOMB_UP
+        FIRE_UP
+        SPEED_UP
+        REMOTE_DETONATOR
+        HEART
+        +apply(PowerUpReceiver)
+    }
+    class PowerUpDropSystem {
+        <<planned>>
+        -double dropChance = 0.3
+        +install(GameWorld)
+    }
+    Entity <|-- PowerUp
+    Collectible <|.. PowerUp
+    PowerUp --> PowerUpType
+    GameSystem <|.. PowerUpDropSystem
+    PowerUpDropSystem ..> PowerUp : spawns on BlockDestroyed
+
+    class MapEditor {
+        <<planned>>
+        -Grid~Character~ draft
+        +place(Position, char)
+        +validate() List~String~
+    }
+    class MapWriter {
+        <<planned>>
+        +save(Grid~Character~, Path)
+    }
+    MapEditor --> MapWriter
+    MapEditor --> MapRulesValidator
+    MapEditor --> TextMapLoader
+```
+
+## Spec attribute checklist
+
+| Spec table | Attributes | Where |
+| --- | --- | --- |
+| F00.1 Game | currentMap, player, enemies, bombs, explosions, blocks, powerUps, score, timer, gameState | `Game` accessors (diagram 3); `blocks` is the tile grid |
+| F01.1 Player | position, direction, lives, bombCapacity, activeBombs, blastRange, speed, invulnerable, remoteUnlocked | `Player` (diagram 4); `position` from `Entity` |
+| F02.1 Bomb | position, type, owner, fuseTime, blastRange, active | `Bomb` (diagram 4); `position`, `active` from `Entity` |
+| F03.1 Explosion | position, blastRange, duration, owner, active | `Explosion` (diagram 4) |
+| F04.1 Block | position, active | `Block` (diagram 6) |
+| F05.1 Enemy | position, health, speed, scoreValue, active | `Enemy` (diagram 5) |
+| F05.3.1 Boss | maxHealth, currentPhase, direction, attackPattern, attackCooldown, vulnerable | `BossEnemy` (diagram 5) |
+| F06.1 Power-Up | position, type, active | `PowerUp` (diagram 6) |
+
+## Required concepts in the diagrams
+
+| Concept | Shown by |
+| --- | --- |
+| Inheritance | `Entity` → `Enemy` → `BossEnemy` → `Mantis`; `Bomb` → 3 bombs; `Block` → 3 blocks; `MenuState` → 3 screens; `NangorBlastException` → 3 exceptions |
+| Abstract class / interface | Abstract: `Entity`, `Bomb`, `Enemy`, `BossEnemy`, `Block`, `MenuState`. Interfaces: `Tile`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `Command`, `View`, `InputSource`, `SessionState`, `EnemyBehavior`, `AttackPattern`, factories |
+| Polymorphism | `Entity.update` / `onHit`; `Tile.onExplosion` / `onEnter`; `SessionState.handle`; `Command.execute`; `AttackPattern.execute` |
+| Generics | `Grid<T>`, `EventBus.subscribe(Class<E>, Listener<E>)`, `Optional<…>` |
+| Exceptions | `NangorBlastException` hierarchy (diagram 2c) |
+| Collections | `Map<EntityKind, List<Entity>>`, `Queue<InputEvent>`, `Map<InputEvent, Binding>`, `List<AttackPattern>`, `Set<Position>` |
+| Concurrency | `GameLoop`: `ConcurrentLinkedQueue`, `AtomicReference<GameSnapshot>`, `CountDownLatch`, named `game-loop` thread; `Runner` input and render threads |
+
+| Design pattern | Classes |
+| --- | --- |
+| MVC | Diagram 1; `Game` (model), `GameSession` + `GameLoop` (controller), `CliView` / `GuiLauncher` (view) |
+| State | `SessionState` and its screens; `BossEnemy` with `AttackPhase` |
+| Strategy | `EnemyBehavior`, `AttackPattern` |
+| Factory | `PlayerFactory`, `EnemyFactory`, `BombFactory`, `TileFactory` |
+| Observer | `EventBus`, `Listener`, `ScoreKeeper`, `EventLogger`, `PowerUpDropSystem` |
+| Command | `Command`, `Move`, `PlaceBomb`, `SelectBomb`, `Detonate`, `KeyBindings` |

@@ -8,11 +8,11 @@ Technical plan derived from `PRD.md`. The lead's stream (C-01 to C-07, and the B
 | --- | --- | --- |
 | Language | Java, bytecode target 21 (`options.release = 21`) | Builds on any JDK 21 or newer; the lead's machine has JDK 26 |
 | Build | Gradle 9.9.1 through the committed wrapper (`gradlew`), Kotlin DSL `build.gradle.kts` | Done (C-01) |
-| Task runner | `Makefile` calling `gradlew` (`build`, `run`, `run-gui`, `test`, `clean`); picks `gradlew.bat` on Windows | Written; each member installs GNU make (`winget install ezwinports.make` on Windows) |
+| Task runner | `Makefile` calling `gradlew` (`build`, `run`, `run-gui`, `test`, `clean`); picks `gradlew.bat` on Windows | Done (C-01); every target verified on 22 Nov with GNU make 4.4.1. Each member installs GNU make (`winget install ezwinports.make` on Windows) |
 | Terminal I/O | Lanterna 3.1.5 | Done. Lanterna has no native Windows console backend: on Windows it opens its own terminal-emulator window; on Linux and macOS it uses the real terminal |
-| GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Code done. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9 |
+| GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Runs on the lead's laptop (22 Nov); `GuiRendererTest` draws every screen off-screen. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9; the launcher and the test JVM both pass `--enable-native-access=ALL-UNNAMED` |
 | Logging | SLF4J 2.0.17 and Logback 1.5.38, file appender only (`logs/nangor-blast.log`) | Done |
-| Tests | JUnit 6.0.3 (Jupiter API) | Done; 67 tests pass on 22 Nov |
+| Tests | JUnit 6.0.3 (Jupiter API) | Done; 78 tests pass on 22 Nov |
 | Hosting | GitHub `JosephBambang/nangor-blast` | Exists; must be public by 4 Dec |
 
 No other dependency is added without the lead's approval.
@@ -140,6 +140,17 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 | Factory | Stream factories behind `core` interfaces; tiles from map symbols; bombs from the selected `BombType` | `PlayerFactory`, `EnemyFactory`, `MapLoader` wired in `Wiring` | `TileFactory` (W-01), `BombFactory` (A-01) |
 | Observer | `EventBus` decouples score, logging, and power-up drops from game logic | `EventBus`, `ScoreKeeper`, `EventLogger` | `PowerUpDropSystem` (W-05) |
 | Command | Each input becomes a `Command` carrying a player ID; enables remapping and two-player keymaps | `Command`, `Move`, `PlaceBomb`, `SelectBomb`, `Detonate`, `KeyBindings`, executed in `Game.execute` | None |
+
+On 22 Nov five patterns are in the code (MVC, State, Factory, Observer, Command); Strategy arrives with E-01. The reasons below are the B-05 write-up for the buklet; the final audit after I-02 checks them against the merged code.
+
+| Pattern | Problem in this game | Why this pattern solves it |
+| --- | --- | --- |
+| MVC | The spec requires a terminal game and the group builds a JavaFX view (B01) on the same rules. | `Game` knows nothing about Lanterna or JavaFX. Both views draw the same immutable `GameSnapshot`, so the GUI was added without touching a game rule, and `CliRendererTest` and `GuiRendererTest` check each view on its own. |
+| State | The program switches between the menu, How to Play, playing, pause, and game over (F09.1, F09.2, F09.5), and each screen reads keys differently. | Each screen is one `SessionState`; `GameSession` forwards every key and tick to the current state. A pause key in `Playing` and a `1` in `MainMenu` never meet in one `if` chain, and adding a screen is one new class. The boss cycle (`AttackPhase`) uses the same idea for warning, attack, and cooldown. |
+| Strategy | Normal Enemies patrol or chase (F05.2) and Mantis has four attacks with phase changes (F05.3.5). | `NormalEnemy` holds an `EnemyBehavior` and `BossEnemy` holds a list of `AttackPattern`s, so a behavior or an attack is a class that can be tested alone and swapped without editing the enemy. |
+| Factory | `engine` must create players, enemies, tiles, and bombs that live in other streams' packages, but streams may import only `core`. | `engine` asks `PlayerFactory`, `EnemyFactory`, and `MapLoader` (wired once in `Wiring`) for objects; `TileFactory` maps a map symbol to a `Tile`, and `BombFactory` maps a `BombType` to a `Bomb`. Replacing a stub with the real stream is one line in `Wiring`. |
+| Observer | Score (F08), the event log, and power-up drops (F06.3 #7) react to things that happen in other streams: an enemy dies, a block breaks. | Streams publish `GameEvent`s on the `EventBus`; `ScoreKeeper`, `EventLogger`, and `PowerUpDropSystem` subscribe. The bomb code never calls the score code, so neither depends on the other. |
+| Command | Keys must be remappable from `config/game.properties`, two players need separate keymaps (B04), and only the `game-loop` thread may change the game. | `KeyBindings` turns a key into a `Command` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`) carrying a player ID; the `game-loop` thread executes it on that player. Input code never touches game state, which is what makes the threading model lock-free. |
 
 ### SOLID
 

@@ -17,7 +17,7 @@ Re-planned on 22 Nov 2026 (option C): every task keeps its owner and gets a firs
 
 ## Fallback
 
-The lead is responsible for a playable game with every bonus.
+The lead is responsible for a playable game with every bonus. At each checkpoint (I-01, I-02, I-03) the lead runs `skills/integration-check/SKILL.md` on `develop`; its result decides which tasks the fallback rule applies to.
 
 - **Mandatory tasks.** A Phase 1 task with no merged PR by its first-PR date, or any Must task not Done at I-01 (25 Nov) or I-02 (30 Nov), is taken over by the lead with a minimal implementation on a `feature/` or `fix/` branch.
 - **Bonus tasks.** A bonus with no merged PR by 1 Dec is taken over by the lead, with Arion as backup because Arion holds no bonus task.

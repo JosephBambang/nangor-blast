@@ -364,7 +364,7 @@ classDiagram
     NangorBlastException <|-- InvalidConfigException
 ```
 
-`SpriteId` (21 values, one per drawable object) is also in `core`; its glyphs and colors are in `DESIGN.md`.
+`SpriteId` (23 values, one per drawable object, including one per bomb type for F02.3 #10) is also in `core`; its glyphs and colors are in `DESIGN.md`.
 
 ## 3. Engine, input, and views: Taufiq (implemented)
 

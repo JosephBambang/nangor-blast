@@ -119,7 +119,7 @@ public final class CliRenderer {
         border(g, left, row++, panelWidth);
         g.setBackgroundColor(BG);
         g.setForegroundColor(s.messageIsError() ? DANGER : MUTED);
-        panelLine(g, left, row++, s.message().isEmpty() ? hint(s) : s.message());
+        panelLine(g, left, row++, s.message().isEmpty() ? HudText.hint(s) : s.message());
         border(g, left, row, panelWidth);
 
         if (s.screen() != Screen.GAME) {
@@ -194,13 +194,6 @@ public final class CliRenderer {
         g.putString(col, row, style.glyph() + " ");
         g.disableModifiers(SGR.BOLD);
         g.setBackgroundColor(BG);
-    }
-
-    private static String hint(GameSnapshot s) {
-        return switch (s.screen()) {
-            case PAUSE, GAME_OVER -> "Press 1-3, or use Up/Down and Enter";
-            default -> "P or Esc to pause";
-        };
     }
 
     private void fill(TextGraphics g, TerminalSize size) {

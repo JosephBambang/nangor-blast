@@ -15,6 +15,8 @@ colors:
   enemy: "#F2545B"
   boss: "#C77DFF"
   bomb: "#F5F5F5"
+  bomb-pumped: "#FF7AB6"
+  bomb-remote: "#B8C0FF"
   explosion: "#FF9F1C"
   warning: "#FFE600"
   powerup: "#4ADE80"
@@ -87,9 +89,15 @@ components:
     glyph: "B"
     textColor: "{colors.background}"
     backgroundColor: "{colors.boss}"
-  entity-bomb:
+  entity-bomb-normal:
     glyph: "o"
     textColor: "{colors.bomb}"
+  entity-bomb-pumped:
+    glyph: "O"
+    textColor: "{colors.bomb-pumped}"
+  entity-bomb-remote:
+    glyph: "@"
+    textColor: "{colors.bomb-remote}"
   effect-explosion:
     glyph: "*"
     textColor: "{colors.explosion}"
@@ -130,9 +138,7 @@ components:
 
 A cold, dark arena where anything dangerous is warm and bright. The background and floor recede; ice is the only cool highlight; enemies, explosions, and warnings use red, orange, and yellow so a threat reads at a glance. The CLI is the reference view: every object is one glyph in one color. The GUI draws the same objects in the same colors on a square grid.
 
-Glyphs follow the spec legend (F07.2). Three glyphs are the group's additions because the spec defines none: `o` for a bomb, `Q` for the second player, and the inverted `B` for a vulnerable boss.
-
-Pending (C-08, owner Taufiq): spec F02.3 #10 requires each bomb type to look different on the map. Today every bomb uses `entity-bomb` (`o`). C-08 replaces it with one component per `BombType` (Normal, Pumped, Remote), each with its own glyph, and updates `Palette` and `CLASS-DIAGRAM.md` in the same change.
+Glyphs follow the spec legend (F07.2). The spec defines no glyph for these, so the group added them: `o`, `O`, and `@` for the Normal, Pumped, and Remote bombs, `Q` for the second player, and the inverted `B` for a vulnerable boss. Spec F02.3 #10 requires each bomb type to look different, so each bomb has its own glyph and its own color (C-08).
 
 ## Colors
 
@@ -142,6 +148,7 @@ Pending (C-08, owner Taufiq): spec F02.3 #10 requires each bomb type to look dif
 - `{colors.exit}` for the exit; `{colors.powerup}` for every power-up.
 - `{colors.player}` and `{colors.player-two}` for players; `{colors.hud-muted}` while a player is invulnerable.
 - `{colors.enemy}` for Normal Enemies and Hatchlings; `{colors.boss}` for Mantis.
+- `{colors.bomb}`, `{colors.bomb-pumped}`, and `{colors.bomb-remote}` for the Normal, Pumped, and Remote bombs; each bomb type keeps its own color.
 - `{colors.explosion}` for active explosions and boss attack tiles; `{colors.warning}` for the 1-second warning.
 - `{colors.danger}` for error messages and a timer under 30 seconds.
 
@@ -185,6 +192,7 @@ Tiles are square with `{rounded.none}`. In the GUI, bombs and power-ups may use 
 
 - **Tiles**: one component per tile type; a destroyed block becomes `tile-floor`.
 - **Entities**: `entity-player-invulnerable` (and `entity-player-two-invulnerable`) replaces the player component for the 1.5 s after respawn. `entity-boss-vulnerable` replaces `entity-boss` during the 4 s damage window so the player knows when to attack.
+- **Bombs**: a placed bomb uses `entity-bomb-normal`, `entity-bomb-pumped`, or `entity-bomb-remote` for its `BombType` and keeps it until it explodes; changing the selection does not change it (F02.3 #4, #10).
 - **Effects**: `effect-warning` marks every tile of an upcoming boss attack for 1 s, then becomes `effect-explosion` colored tiles for the attack duration.
 - **HUD**: `hud-timer-low` applies below 30 s.
 - **Menu**: exactly one `menu-item-selected` at a time.

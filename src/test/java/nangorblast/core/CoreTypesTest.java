@@ -98,8 +98,10 @@ class CoreTypesTest {
         assertTrue(SpriteId.EXPLOSION.layer() > SpriteId.PLAYER.layer());
         assertTrue(SpriteId.PLAYER.layer() > SpriteId.BOSS.layer());
         assertTrue(SpriteId.BOSS.layer() > SpriteId.ENEMY.layer());
-        assertTrue(SpriteId.ENEMY.layer() > SpriteId.BOMB.layer());
-        assertTrue(SpriteId.BOMB.layer() > SpriteId.POWERUP_HEART.layer());
+        for (SpriteId bomb : List.of(SpriteId.BOMB_NORMAL, SpriteId.BOMB_PUMPED, SpriteId.BOMB_REMOTE)) {
+            assertTrue(SpriteId.ENEMY.layer() > bomb.layer(), bomb.name());
+            assertTrue(bomb.layer() > SpriteId.POWERUP_HEART.layer(), bomb.name());
+        }
         assertTrue(SpriteId.POWERUP_HEART.layer() > SpriteId.ICE.layer());
     }
 }

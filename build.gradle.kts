@@ -61,6 +61,8 @@ tasks.test {
     useJUnitPlatform()
     // Long soak test (C-03) runs only when asked: ./gradlew test -Psoak=60
     systemProperty("soak.seconds", (findProperty("soak") ?: "2").toString())
+    // Same native-access flag as the launcher, so the JavaFX renderer test (B-01) can load its DLLs.
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

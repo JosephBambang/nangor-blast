@@ -51,6 +51,14 @@ public final class HudText {
                 + (b.vulnerable() ? "  VULNERABLE!" : "");
     }
 
+    /** Key hint for the message line under the map when no message is shown. */
+    public static String hint(GameSnapshot s) {
+        return switch (s.screen()) {
+            case PAUSE, GAME_OVER -> "Press 1-" + s.menuOptions().size() + ", or use Up/Down and Enter";
+            default -> "P or Esc to pause";
+        };
+    }
+
     public static boolean timeIsLow(GameSnapshot s) {
         return s.timeLeft() < Palette.LOW_TIME_SECONDS;
     }

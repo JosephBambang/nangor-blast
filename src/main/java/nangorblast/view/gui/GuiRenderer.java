@@ -109,7 +109,7 @@ final class GuiRenderer {
         g.setTextAlign(TextAlignment.LEFT);
         g.setFont(HUD_FONT);
         g.setFill(color(s.messageIsError() ? Palette.DANGER : Palette.HUD_MUTED));
-        g.fillText(s.message().isEmpty() ? "P or Esc to pause" : s.message(), PAD, messageY);
+        g.fillText(s.message().isEmpty() ? HudText.hint(s) : s.message(), PAD, messageY);
 
         if (s.screen() != Screen.GAME) {
             drawOverlay(g, s, top);

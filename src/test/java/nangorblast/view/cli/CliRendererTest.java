@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +19,7 @@ import com.googlecode.lanterna.terminal.virtual.DefaultVirtualTerminal;
 
 import nangorblast.core.GameSnapshot;
 import nangorblast.core.InputEvent;
+import nangorblast.core.SpriteId;
 import nangorblast.engine.GameConfig;
 import nangorblast.engine.GameSession;
 import nangorblast.engine.Wiring;
@@ -59,6 +62,22 @@ class CliRendererTest {
         // Row 2 of the White Glacier layout, each tile two characters wide.
         assertTrue(text.contains("# P . . I . . . D . . . X #"), text);
         assertTrue(text.contains("# # # # # # # # # # # # # #"));
+    }
+
+    @Test
+    void eachBombTypeHasItsOwnGlyphOnTheMap() throws IOException {
+        // F02.3 #10. Bombs on three floor tiles of row 2: x = 2, 3, and 5.
+        session.handle(InputEvent.of('1'));
+        GameSnapshot s = session.snapshot();
+        List<SpriteId> cells = new ArrayList<>(s.cells());
+        cells.set(s.width() + 2, SpriteId.BOMB_NORMAL);
+        cells.set(s.width() + 3, SpriteId.BOMB_PUMPED);
+        cells.set(s.width() + 5, SpriteId.BOMB_REMOTE);
+        GameSnapshot withBombs = new GameSnapshot(s.sequence(), s.state(), s.screen(), s.width(), s.height(),
+                cells, s.players(), s.boss(), s.score(), s.timeLeft(), s.menuTitle(), s.menuOptions(),
+                s.selectedOption(), s.lines(), s.message(), s.messageIsError());
+        String text = render(withBombs);
+        assertTrue(text.contains("# P o O I @ . . D . . . X #"), text);
     }
 
     @Test

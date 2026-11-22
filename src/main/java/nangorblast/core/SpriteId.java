@@ -17,7 +17,10 @@ public enum SpriteId {
     POWERUP_SPEED(1),
     POWERUP_REMOTE(1),
     POWERUP_HEART(1),
-    BOMB(2),
+    // One sprite per BombType: each bomb type must look different (F02.3 #10).
+    BOMB_NORMAL(2),
+    BOMB_PUMPED(2),
+    BOMB_REMOTE(2),
     ENEMY(3),
     BOSS(4),
     BOSS_VULNERABLE(4),

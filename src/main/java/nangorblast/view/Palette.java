@@ -24,6 +24,8 @@ public final class Palette {
     public static final String ENEMY = "#F2545B";
     public static final String BOSS = "#C77DFF";
     public static final String BOMB = "#F5F5F5";
+    public static final String BOMB_PUMPED = "#FF7AB6";
+    public static final String BOMB_REMOTE = "#B8C0FF";
     public static final String EXPLOSION = "#FF9F1C";
     public static final String WARNING = "#FFE600";
     public static final String POWERUP = "#4ADE80";
@@ -58,7 +60,9 @@ public final class Palette {
             case POWERUP_SPEED -> new Style('s', POWERUP, BACKGROUND);
             case POWERUP_REMOTE -> new Style('r', POWERUP, BACKGROUND);
             case POWERUP_HEART -> new Style('h', POWERUP, BACKGROUND);
-            case BOMB -> new Style('o', BOMB, BACKGROUND);
+            case BOMB_NORMAL -> new Style('o', BOMB, BACKGROUND);
+            case BOMB_PUMPED -> new Style('O', BOMB_PUMPED, BACKGROUND);
+            case BOMB_REMOTE -> new Style('@', BOMB_REMOTE, BACKGROUND);
             case ENEMY -> new Style('E', ENEMY, BACKGROUND);
             case BOSS -> new Style('B', BOSS, BACKGROUND);
             case BOSS_VULNERABLE -> new Style('B', BACKGROUND, BOSS);

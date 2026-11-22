@@ -225,7 +225,7 @@ Points are rough effort estimates (1 point is about half a day). Phase dates and
 | M-04 | Class-diagram PDF | All, merged by Taufiq | C-02 | `CLASS-DIAGRAM.md` exported to PDF and submitted. |
 | M-05 | Task-division PDF | Taufiq | None | `TASK-DIVISION.md` exported to PDF and submitted. |
 | M-06 | Submit Milestone 1 | Taufiq | M-03, M-04, M-05 | Form submitted by 17 Nov 20.10. |
-| I-01 | Integration checkpoint 1 (MVP) | Taufiq and all | C-03 to C-07, P-01, P-02, A-01, A-04, E-01, W-01, W-03 | One build on `develop` with the real streams is playable from menu to `WIN` or `LOSE`. |
+| I-01 | Integration checkpoint 1 (MVP) | Taufiq and all | C-03 to C-07, P-01, P-02, A-01, A-04, E-01, W-01, W-03 | One build on `main` with the real streams is playable from menu to `WIN` or `LOSE`. |
 | I-02 | Integration checkpoint 2 (feature freeze) | Taufiq and all | all Must tasks | Every PRD acceptance criterion for US-01 to US-09 passes. |
 | M-07 | Asistensi 2 | All | I-02 | Held by 3 Dec; open PRD questions asked; forms submitted within 1 h. |
 | I-03 | Final integration test | All | I-02, all bonuses | Full manual test script passes with bonuses on; no known crash. |

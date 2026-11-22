@@ -7,24 +7,24 @@ Local tracker. IDs, completion criteria, and dependencies come from `ARCHITECTUR
 - **Due:** the date the task's PR must be merged into `develop`. In Phase 1 it is the first-PR tripwire; a task that misses it goes to the lead.
 - **Updating:** change your own rows in the same PR as the work. For `Blocked`, say what must happen first.
 
-Last updated: 22 Nov 2026. Milestone 1 submitted; the lead's stream is built; Arthuro, Arion, and Vinandiar have no commits yet.
+Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams; Arthuro, Arion, and Vinandiar have no commits yet. The Done rows of 22 Nov assume the branches merge in the order given in their PRs, this status update last.
 
 ## Progress
 
 | Stream | Owner | Must done | Bonus done |
 | --- | --- | --- | --- |
-| Engine & Integration | Taufiq | 6 / 8 | 0 / 2 |
+| Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
 | Enemies | Arion | 0 / 5 | None |
 | World & Editor | Vinandiar | 0 / 5 | 0 / 1 |
-| Documents, milestones, integration | Team | 7 / 15 | None |
+| Documents, milestones, integration | Team | 8 / 15 | None |
 
 ## Phase 0 and Milestone 1 (12 to 17 Nov)
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-00 | Project documents (PRD, architecture, tracker, workflow) | Taufiq | None | Must | None | 12 Nov | Done | Written 12 Nov. |
-| C-01 | Gradle scaffold, wrapper, `Makefile`, folders | Taufiq | Milestone 1 repository rules | Must | None | 14 Nov | Blocked | Gradle 9.9.1 wrapper, `build.gradle.kts`, `Makefile`, `src/ config/ doc/` exist. Verified the commands each target runs: `gradlew clean`, `gradlew.bat build installDist -x test`, `gradlew test` (67 tests pass on 22 Nov), and the installed launcher starts the game. Not verified: `make` itself, because it is not installed (`make: command not found` on 22 Nov). Next: `winget install ezwinports.make`, then run `make build`, `make run`, `make test`, `make clean`. |
+| C-01 | Gradle scaffold, wrapper, `Makefile`, folders | Taufiq | Milestone 1 repository rules | Must | None | 14 Nov | Done | 22 Nov, GNU make 4.4.1 (`winget install ezwinports.make`) from PowerShell: `make clean`, `make build` (installs `build/install/nangor-blast`), `make test` (78 tests, 0 failures), `make run` (log shows the terminal window opening, the game loop starting, and `MENU -> PLAYING` on `1`), `make run-gui` (log shows `GUI started`). `make clean` also works from Git Bash, because make runs these simple commands without the shell. |
 | C-02 | `core` contracts and runnable stub skeleton | Taufiq | F00.1 | Must | C-01 | 14 Nov | Done | 12 Nov. All `core` types compile; the skeleton starts and draws White Glacier. Fakes: `engine.stub.*` for running the game, `src/test/java/nangorblast/core/fake/FakeWorld` for stream unit tests. `core` is frozen. |
 | M-01 | Schedule Asistensi 1 | Taufiq | Asistensi | Must | None | 15 Nov | Done | Held before Milestone 1. |
 | M-02 | Asistensi 1; each attendee submits the form within 1 h | All | Asistensi | Must | M-01 | 16 Nov | Done | Pending: Taufiq records the assistant's answers in PRD pending decisions. |
@@ -37,7 +37,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; the lead's stream is built; Ar
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-01 | Align documents with spec v1.2, move to `doc/`, fold `CLAUDE.md` into other documents, re-plan to 4 Dec | Taufiq | Spec v1.2 | Must | D-00 | 22 Nov | In progress | 22 Nov: no `docs/` references remain, the writing-style grep is clean, 67 tests pass. Next: commit the lead's untracked code and these documents on a `feature/core-` or `docs/` branch, then open a PR to `develop`. |
+| D-01 | Align documents with spec v1.2, move to `doc/`, fold `CLAUDE.md` into other documents, re-plan to 4 Dec | Taufiq | Spec v1.2 | Must | D-00 | 22 Nov | Done | 22 Nov: no `docs/` folder references remain, the writing-style grep is clean, 67 tests pass. The lead's code and these documents are on `feature/core-D-01-repo-tidy` (pushed); merge its PR into `develop` first so every stream branches from it. |
 | C-03 | Game loop and threads | Taufiq | F09.3 | Must | C-02 | 14 Nov | Done | 12 Nov. `GameLoopTest`: threads `input`, `game-loop`, `render`; keys handled in arrival order; snapshot every tick; game state touched only on `game-loop`; an input flood cannot stall a tick; 60 s soak test passed (`./gradlew test -Psoak=60`, 60.2 s, no deadlock or error). |
 | C-04 | State machine, initialization, restart | Taufiq | F00.2, F00.4, F09.2 | Must | C-03 | 14 Nov | Done | 12 Nov. `GameInitializerTest` checks F00.2 #1 to #8 in order and that restart restores map, timer, and lives; invalid or missing maps throw and keep the menu (`GameSessionTest`). MENU, PLAYING, PAUSED, WIN, LOSE all reached in tests. |
 | C-05 | Score, timer, win/lose | Taufiq | F08, F09.4 | Must | C-04 | 14 Nov | Done | 12 Nov. `RulesTest`, `GameTest`: 100 and 500 from `EnemyDefeated`; bonus 100 per life and 10 per second only on WIN and once; timer 0 or no lives gives LOSE; WIN needs all `requiredForWin` enemies gone and a player on X. |
@@ -50,13 +50,13 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; the lead's stream is built; Ar
 | W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar | F04 | Must | C-02 | 24 Nov | Pending | Replace `StubTile`. |
 | P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 25 Nov | Pending | None |
 | A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 25 Nov | Pending | None |
-| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | The lead takes over any Phase 1 task without a merged PR (fallback rule). |
+| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `develop`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
 
 ## Phase 2: Full mandatory (26 to 30 Nov)
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-08 | Distinct bomb sprites: one `SpriteId` per `BombType` | Taufiq | F02.3 #10 | Must | C-06 | 27 Nov | Pending | Today all bombs draw as `o`. Update `SpriteId`, `Palette`, `DESIGN.md`, `CLASS-DIAGRAM.md`, `CliRendererTest`. Agree the new sprites with Arthuro before A-02. |
+| C-08 | Distinct bomb sprites: one `SpriteId` per `BombType` | Taufiq | F02.3 #10 | Must | C-06 | 27 Nov | Done | 22 Nov. `SpriteId.BOMB` replaced by `BOMB_NORMAL` (`o`), `BOMB_PUMPED` (`O`), `BOMB_REMOTE` (`@`), each with its own `DESIGN.md` color token; `PaletteTest` checks three distinct glyphs and colors that no other sprite uses; `CliRendererTest` renders the three on row 2; `CLASS-DIAGRAM.md` counts 23 values. For Arthuro: each `Bomb` subclass returns its own value from `sprite()`. |
 | A-02 | `PumpedBomb` and bomb selection | Arthuro | F02.2.2, F02.3.2, F02.3 #2, #4 | Must | A-01 | 27 Nov | Pending | None |
 | A-03 | `RemoteBomb` and detonate | Arthuro | F02.2.3, F02.3.3 | Must | A-01 | 27 Nov | Pending | None |
 | E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Pending | None |
@@ -66,7 +66,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; the lead's stream is built; Ar
 | W-05 | `PowerUp`, `PowerUpType`, `PowerUpDropSystem` | Vinandiar | F06 | Must | W-03 | 29 Nov | Pending | Decide PRD pending #5 by 26 Nov. |
 | E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Pending | None |
 | E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Pending | PRD pending #4 and #9 have proposed defaults awaiting Taufiq. |
-| I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | The lead takes over any Must task not Done. |
+| I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 18) on `develop`. The lead takes over any Must task not Done. |
 
 ## Phase 3: Bonus (26 Nov to 2 Dec)
 
@@ -74,18 +74,18 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-01 | JavaFX view | Taufiq | B01 | Bonus | C-02 | 1 Dec | In progress | Code done (`view.gui`, `make run-gui`), but not seen running: Windows Smart App Control on the lead's laptop blocks every JavaFX DLL, so the program exits with a clear message. Next: run `make run-gui` on another member's machine after I-01 and check menu, game, pause, and game-over screens with the real streams. |
+| B-01 | JavaFX view | Taufiq | B01 | Bonus | C-02 | 1 Dec | In progress | 22 Nov: JavaFX now starts on the lead's laptop (`make run-gui` logs `GUI started`). `GuiRendererTest` draws the main menu, How to Play, game, pause, and game-over screens off-screen from real snapshots, checks a wall tile's color, and saves each frame to `build/gui-snapshots/`; `GuiLauncherTest` checks the key mapping. Fixed: the GUI message line said "P or Esc to pause" on the pause and game-over menus; both views now take the hint from `HudText.hint`. Left: integration-check row 19 with the real streams after I-01, including key presses in the window. |
 | B-02 | Bomb Kick (`Bomb.kick`) | Arthuro | B02 | Bonus | A-04 | 2 Dec | Pending | Starts when A-04 merges. |
 | B-03 | `MapEditor`, `MapWriter`: Map Maker with save and load | Vinandiar | B03 | Bonus | W-02 | 2 Dec | Pending | Starts when W-02 merges (28 Nov); largest bonus at 4 points. |
 | B-04 | Local multiplayer (co-op) | Arthuro | B04 | Bonus | P-02 | 2 Dec | Pending | Starts when P-02 merges. `Game` already holds `List<PlayerAgent>` and `config/game.properties` has the player 2 keymap. |
-| B-05 | Pattern audit and write-up | Taufiq | B05 | Bonus | I-02 | 2 Dec | In progress | MVC, State, Observer, Command, and the stream factories are implemented with code locations in `ARCHITECTURE.md`. Strategy, `TileFactory`, and `BombFactory` wait for E-01, W-01, A-01; final audit after I-02. |
+| B-05 | Pattern audit and write-up | Taufiq | B05 | Bonus | I-02 | 2 Dec | In progress | 22 Nov: five patterns are in the code (MVC, State, Factory, Observer, Command); `ARCHITECTURE.md` has, for all six, the classes and the reason each one solves a problem in this game, ready for the buklet. Left: Strategy, `TileFactory`, `BombFactory`, and `PowerUpDropSystem` arrive with E-01, W-01, A-01, W-05; final audit (integration-check row 23) after I-02. |
 
 ## Phase 4: Release (1 to 4 Dec)
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M-07 | Asistensi 2; forms within 1 h | All | Asistensi | Must | I-02 | 3 Dec | Pending | Contact the assistant by 1 Dec; bring the open PRD pending decisions. |
-| I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | None |
+| I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 23) with bonuses on. |
 | M-08 | Buklet: A5, at most 15 pages, PDF in `doc/` | All; editor pending | Buklet | Must | I-02 | 3 Dec | Pending | Pending: the team picks an editor. Each member writes their stream's section. |
 | M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | Pending | Everyone logs in `doc/log/<name>.md` from now on, including work done since 12 Nov. |
 | M-10 | Release `v1.0.0`, repository public, submit form | Taufiq | Milestone 2 | Must | I-03, M-08, M-09 | 4 Dec | Pending | Publish by midday 4 Dec; deadline 20.10. |
@@ -95,8 +95,7 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 | # | Item | Waiting on |
 | --- | --- | --- |
 | 1 | Arthuro, Arion, and Vinandiar have no commits on 22 Nov | Their first PRs by 24 Nov; otherwise the fallback rule applies |
-| 2 | The lead's code (`src/`, Gradle files, `Makefile`, `config/`) is untracked | Taufiq commits it and opens a PR to `develop` (D-01) so the streams can branch from it |
+| 2 | The lead's code is pushed on `feature/core-D-01-repo-tidy` but not yet on `develop` | Taufiq merges that PR first; the streams branch from `develop` after it |
 | 3 | PRD pending decisions 1 to 7 and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
-| 4 | `make` is not installed on the lead's machine; every member needs it | Each member: `winget install ezwinports.make` (Windows) |
-| 5 | Windows Smart App Control blocks JavaFX on the lead's laptop | B-01 is checked and demoed from a machine without it |
-| 6 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |
+| 4 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
+| 5 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |

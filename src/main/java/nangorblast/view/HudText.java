@@ -1,0 +1,57 @@
+package nangorblast.view;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import nangorblast.core.GameSnapshot;
+import nangorblast.core.GameSnapshot.BossHud;
+import nangorblast.core.GameSnapshot.PlayerHud;
+
+/** HUD lines shared by both views, so the CLI and GUI show the same information. */
+public final class HudText {
+
+    private HudText() {
+    }
+
+    /** Lives, score, timer, and selected bomb (F02.3 #3, F08.1 #4, F09.3). */
+    public static String statusLine(GameSnapshot s) {
+        StringBuilder line = new StringBuilder();
+        List<PlayerHud> players = s.players();
+        if (players.size() == 1) {
+            PlayerHud p = players.get(0);
+            line.append("LIVES ").append(p.lives());
+        } else {
+            for (PlayerHud p : players) {
+                line.append('P').append(p.playerId()).append(" LIVES ").append(p.lives()).append("  ");
+            }
+        }
+        line.append("   SCORE ").append(String.format("%04d", s.score()));
+        line.append("   TIME ").append(String.format("%3d", s.timeLeft()));
+        return line.toString().trim();
+    }
+
+    /** Selected bomb and current stats, one line per player. */
+    public static List<String> bombLines(GameSnapshot s) {
+        List<String> lines = new ArrayList<>();
+        for (PlayerHud p : s.players()) {
+            String prefix = s.players().size() > 1 ? "P" + p.playerId() + " " : "";
+            lines.add(prefix + "BOMB " + p.selectedBomb().label() + "  CAP " + p.bombCapacity()
+                    + "  RANGE " + p.blastRange() + (p.remoteUnlocked() ? "  REMOTE" : ""));
+        }
+        return lines;
+    }
+
+    /** Boss health and phase; "VULNERABLE" while it can be damaged. Empty if no boss is alive. */
+    public static String bossLine(GameSnapshot s) {
+        if (s.boss().isEmpty()) {
+            return "MANTIS DEFEATED";
+        }
+        BossHud b = s.boss().get();
+        return "MANTIS HP " + b.health() + "/" + b.maxHealth() + "  PHASE " + b.phase()
+                + (b.vulnerable() ? "  VULNERABLE!" : "");
+    }
+
+    public static boolean timeIsLow(GameSnapshot s) {
+        return s.timeLeft() < Palette.LOW_TIME_SECONDS;
+    }
+}

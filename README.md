@@ -16,7 +16,7 @@ Status on 22 Nov 2026: the engine, game flow, score, terminal view, and JavaFX v
 | --- | --- |
 | F00 Initialization, map validation, restart | Initialization and restart done; full map validation pending (W-02) |
 | F01 Player: movement, lives, respawn | Placeholder player walks; full rules pending (P-01, P-02) |
-| F02 Bombs: Normal, Pumped, Remote | Bomb selection keys and HUD done; bombs pending (A-01 to A-03); one glyph per bomb type pending (C-08) |
+| F02 Bombs: Normal, Pumped, Remote | Bomb selection keys, HUD, and one glyph per bomb type (`o`, `O`, `@`) done; bombs pending (A-01 to A-03) |
 | F03 Explosion and chain reaction | Pending (A-04) |
 | F04 Blocks: Indestructible, Destructible, Reinforced | Placeholder tiles; full rules pending (W-03) |
 | F05 Enemies: patrol, chase, boss Mantis | Placeholder enemies stand still; behavior pending (E-01 to E-05) |
@@ -24,7 +24,7 @@ Status on 22 Nov 2026: the engine, game flow, score, terminal view, and JavaFX v
 | F07 White Glacier map with Ice Tiles | Layout loads exactly as in the spec; Ice sliding pending (W-04) |
 | F08 Score | Done |
 | F09 Menu, game states, pause | Done |
-| B01 GUI (JavaFX) | Code done; not yet seen running because Smart App Control blocks JavaFX on the lead's laptop |
+| B01 GUI (JavaFX) | Runs with `make run-gui`; every screen is checked by `GuiRendererTest`; final check with the real streams after I-01 |
 | B02 Bomb Kick | Pending |
 | B03 Map Maker | Pending |
 | B04 Local Multiplayer | Pending; the second keymap is already in `config/game.properties` |
@@ -32,7 +32,11 @@ Status on 22 Nov 2026: the engine, game flow, score, terminal view, and JavaFX v
 
 ## Screenshot or Demo
 
-A screenshot is not available yet.
+The JavaFX view on 22 Nov 2026, with placeholder enemies until the enemy stream lands:
+
+![White Glacier in the JavaFX view](doc/screenshots/gui-game.png)
+
+`make test` redraws every GUI screen into `build/gui-snapshots/` (main menu, How to Play, game, pause, game over).
 
 ## Tech Stack and Rationale
 
@@ -94,4 +98,5 @@ Details: [`doc/TASK-DIVISION.md`](doc/TASK-DIVISION.md).
 | [`doc/DESIGN.md`](doc/DESIGN.md) | Glyphs, colors, screen layout |
 | [`doc/TASK-DIVISION.md`](doc/TASK-DIVISION.md) | Task division submitted for Milestone 1 |
 | [`skills/verify-feature/SKILL.md`](skills/verify-feature/SKILL.md) | Procedure for checking a task before it is marked Done |
+| [`skills/integration-check/SKILL.md`](skills/integration-check/SKILL.md) | Manual test script for the integration checkpoints I-01, I-02, I-03 |
 | [`doc/IF2010_Spesifikasi_Tugas_Besar.md`](doc/IF2010_Spesifikasi_Tugas_Besar.md) | Course specification |

@@ -1,16 +1,16 @@
 ---
 name: integration-check
-description: Use at a Nangor Blast integration checkpoint (I-01 on 25 Nov, I-02 on 30 Nov, I-03 before the release) to run the manual test script on the integrated build on develop and record which acceptance criteria pass.
+description: Use at a Nangor Blast integration checkpoint (I-01 on 25 Nov, I-02 on 30 Nov, I-03 before the release) to run the manual test script on the integrated build on main and record which acceptance criteria pass.
 ---
 
 # Integration Check
 
-Play the integrated build from `develop` and check it against the acceptance criteria in `doc/PRD.md`. Unit tests prove each stream alone; this script proves the streams work together (spec Pedoman 11). Report facts; do not fix code during the check.
+Play the integrated build from `main` and check it against the acceptance criteria in `doc/PRD.md`. Unit tests prove each stream alone; this script proves the streams work together (spec Pedoman 11). Report facts; do not fix code during the check.
 
 ## Inputs
 
 - The checkpoint: `I-01` (MVP), `I-02` (feature freeze), or `I-03` (final, bonuses on).
-- A clean checkout of `develop` at the commit under test.
+- A clean checkout of `main` at the commit under test.
 - `doc/PRD.md` for the acceptance criteria, `doc/TODO.md` for the rows to update, `config/game.properties` for the keys.
 
 ## Procedure

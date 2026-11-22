@@ -17,7 +17,7 @@ Re-planned on 22 Nov 2026 (option C): every task keeps its owner and gets a firs
 
 ## Fallback
 
-The lead is responsible for a playable game with every bonus. At each checkpoint (I-01, I-02, I-03) the lead runs `skills/integration-check/SKILL.md` on `develop`; its result decides which tasks the fallback rule applies to.
+The lead is responsible for a playable game with every bonus. At each checkpoint (I-01, I-02, I-03) the lead runs `skills/integration-check/SKILL.md` on `main`; its result decides which tasks the fallback rule applies to.
 
 - **Mandatory tasks.** A Phase 1 task with no merged PR by its first-PR date, or any Must task not Done at I-01 (25 Nov) or I-02 (30 Nov), is taken over by the lead with a minimal implementation on a `feature/` or `fix/` branch.
 - **Bonus tasks.** A bonus with no merged PR by 1 Dec is taken over by the lead, with Arion as backup because Arion holds no bonus task.
@@ -55,7 +55,7 @@ The lead is responsible for a playable game with every bonus. At each checkpoint
 - Add a dependency without the lead's approval.
 - Import Lanterna or JavaFX outside `view` and `input`.
 - Implement other maps, bosses, or tiles (Water, Lava, Laser, Switch, Gate); they are out of scope.
-- Push to `main` or `develop` directly.
+- Push to `main` directly.
 - Mark a `TODO.md` row `Done` without checking its completion criteria.
 - Commit `project-setup/`, `SESSION-SUMMARY.md`, `.superpowers/`, `build/`, or `logs/`; `.gitignore` excludes them.
 
@@ -63,22 +63,22 @@ The lead is responsible for a playable game with every bonus. At each checkpoint
 
 | Branch | Use |
 | --- | --- |
-| `main` | Protected, release-ready only. Tag: `v1.0.0`. |
-| `develop` | Integration branch. Every feature PR targets it. |
+| `main` | The only long-lived branch: integration target of every PR, and the source of the `v1.0.0` release. Protected: changes arrive only through PRs. |
 | `feature/<stream>-<ID>-<slug>` | One task per branch. Streams: `core`, `arsenal`, `enemy`, `world`, `gui`, `editor`. |
 | `fix/<ID>-<slug>` | Fix for a bug found during integration. |
 | `docs/<slug>` | Documents, diagrams, buklet. |
-| `release/m2` | Stabilization before merging into `main`. |
+
+The team dropped the `develop` branch on 22 Nov 2026 to keep one integration branch for the last 12 days; every commit of `develop` is in `main`. Because `main` is also what gets released, a PR merges only when `make test` passes and the game still starts from the main menu.
 
 Examples: `feature/core-C-08-bomb-sprites`, `feature/arsenal-A-04-explosion`, `feature/enemy-E-04-mantis-jump-slam`, `feature/world-W-04-ice-tile`, `feature/gui-B-01-javafx-view`, `feature/editor-B-03-map-maker`.
 
 Rules:
 
-1. Branch from the latest `develop`; rebase on `develop` at least daily.
+1. Branch from the latest `main`; rebase on `main` at least daily.
 2. Keep a PR to one task ID. Title it like a commit message, for example `feat(bomb): add explosion propagation and chain reaction (A-04)`.
-3. A PR needs green tests and one approval from the lead. The lead's own PRs need one approval from any member.
-4. Squash-merge into `develop`. Delete the branch after merging.
-5. Never push directly to `main` or `develop`.
+3. A PR targets `main`, needs green tests, and needs one approval from the lead. The lead's own PRs need one approval from any member.
+4. Squash-merge into `main`. Delete the branch after merging.
+5. Never push directly to `main`.
 6. Commit messages follow the format below.
 
 ## Commit Messages
@@ -118,7 +118,7 @@ Further rules:
 
 - One logical change per commit. Explain the why in the body when it is not obvious, separated from the first line by a blank line.
 - A change that breaks a `core` contract adds `!` after the scope and a `BREAKING CHANGE:` footer, for example `feat(core)!: add player id to Command`.
-- PR titles use the same format, because the squash merge turns the PR title into the commit on `develop`.
+- PR titles use the same format, because the squash merge turns the PR title into the commit on `main`.
 
 ## Definition of Done
 
@@ -127,7 +127,7 @@ A task is `Done` when all of these hold:
 1. Its completion criteria in `ARCHITECTURE.md` and the related acceptance criteria in `PRD.md` are checked, using `skills/verify-feature/SKILL.md`.
 2. Unit tests cover the rules it implements, and `make test` passes.
 3. The package boundary rule holds (no imports from another stream).
-4. The game still runs from the main menu on `develop` after the merge.
+4. The game still runs from the main menu on `main` after the merge.
 5. The owner can explain every class in the change without notes (spec Pedoman 8).
 6. The row in `TODO.md` is updated with what was verified.
 7. The owner added a line to their log activity file.

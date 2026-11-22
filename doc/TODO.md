@@ -4,10 +4,10 @@ Local tracker. IDs, completion criteria, and dependencies come from `ARCHITECTUR
 
 - **Status:** `Pending`, `In progress`, `Blocked`, or `Done`. Mark `Done` only after the completion criteria were checked; write what was checked in the last column.
 - **Priority:** `Must` (mandatory spec or milestone) or `Bonus`.
-- **Due:** the date the task's PR must be merged into `develop`. In Phase 1 it is the first-PR tripwire; a task that misses it goes to the lead.
+- **Due:** the date the task's PR must be merged into `main`. In Phase 1 it is the first-PR tripwire; a task that misses it goes to the lead.
 - **Updating:** change your own rows in the same PR as the work. For `Blocked`, say what must happen first.
 
-Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams; Arthuro, Arion, and Vinandiar have no commits yet. The Done rows of 22 Nov assume the branches merge in the order given in their PRs, this status update last.
+Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams; Arthuro, Arion, and Vinandiar have no commits yet. The lead's work is merged into `main` (PRs #3 to #6, 22 Nov). The `develop` branch was removed the same day, so every PR now targets `main`.
 
 ## Progress
 
@@ -37,7 +37,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-01 | Align documents with spec v1.2, move to `doc/`, fold `CLAUDE.md` into other documents, re-plan to 4 Dec | Taufiq | Spec v1.2 | Must | D-00 | 22 Nov | Done | 22 Nov: no `docs/` folder references remain, the writing-style grep is clean, 67 tests pass. The lead's code and these documents are on `feature/core-D-01-repo-tidy` (pushed); merge its PR into `develop` first so every stream branches from it. |
+| D-01 | Align documents with spec v1.2, move to `doc/`, fold `CLAUDE.md` into other documents, re-plan to 4 Dec | Taufiq | Spec v1.2 | Must | D-00 | 22 Nov | Done | 22 Nov: no `docs/` folder references remain, the writing-style grep is clean, 67 tests pass. Merged into `main` with PR #3 on 22 Nov; every stream branches from `main`. |
 | C-03 | Game loop and threads | Taufiq | F09.3 | Must | C-02 | 14 Nov | Done | 12 Nov. `GameLoopTest`: threads `input`, `game-loop`, `render`; keys handled in arrival order; snapshot every tick; game state touched only on `game-loop`; an input flood cannot stall a tick; 60 s soak test passed (`./gradlew test -Psoak=60`, 60.2 s, no deadlock or error). |
 | C-04 | State machine, initialization, restart | Taufiq | F00.2, F00.4, F09.2 | Must | C-03 | 14 Nov | Done | 12 Nov. `GameInitializerTest` checks F00.2 #1 to #8 in order and that restart restores map, timer, and lives; invalid or missing maps throw and keep the menu (`GameSessionTest`). MENU, PLAYING, PAUSED, WIN, LOSE all reached in tests. |
 | C-05 | Score, timer, win/lose | Taufiq | F08, F09.4 | Must | C-04 | 14 Nov | Done | 12 Nov. `RulesTest`, `GameTest`: 100 and 500 from `EnemyDefeated`; bonus 100 per life and 10 per second only on WIN and once; timer 0 or no lives gives LOSE; WIN needs all `requiredForWin` enemies gone and a player on X. |
@@ -50,7 +50,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar | F04 | Must | C-02 | 24 Nov | Pending | Replace `StubTile`. |
 | P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 25 Nov | Pending | None |
 | A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 25 Nov | Pending | None |
-| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `develop`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
+| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `main`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
 
 ## Phase 2: Full mandatory (26 to 30 Nov)
 
@@ -66,7 +66,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | W-05 | `PowerUp`, `PowerUpType`, `PowerUpDropSystem` | Vinandiar | F06 | Must | W-03 | 29 Nov | Pending | Decide PRD pending #5 by 26 Nov. |
 | E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Pending | None |
 | E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Pending | PRD pending #4 and #9 have proposed defaults awaiting Taufiq. |
-| I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 18) on `develop`. The lead takes over any Must task not Done. |
+| I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 18) on `main`. The lead takes over any Must task not Done. |
 
 ## Phase 3: Bonus (26 Nov to 2 Dec)
 
@@ -94,8 +94,7 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 
 | # | Item | Waiting on |
 | --- | --- | --- |
-| 1 | Arthuro, Arion, and Vinandiar have no commits on 22 Nov | Their first PRs by 24 Nov; otherwise the fallback rule applies |
-| 2 | The lead's code is pushed on `feature/core-D-01-repo-tidy` but not yet on `develop` | Taufiq merges that PR first; the streams branch from `develop` after it |
-| 3 | PRD pending decisions 1 to 7 and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
-| 4 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
-| 5 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |
+| 1 | Arthuro, Arion, and Vinandiar have no commits on 22 Nov | Their first PRs by 24 Nov, branched from `main`; otherwise the fallback rule applies |
+| 2 | PRD pending decisions 1 to 7 and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
+| 3 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
+| 4 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |

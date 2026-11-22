@@ -108,4 +108,4 @@ Packages: `world`, `editor`
 | `docs/<slug>` | Documents and buklet |
 | `release/m1`, `release/m2` | Stabilization before `main` |
 
-Full rules are in `WORKFLOW.md`.
+Changed on 22 Nov 2026: the `develop` and `release/*` branches were dropped. Every PR now targets `main`, which is also the release source. Full rules are in `WORKFLOW.md`.

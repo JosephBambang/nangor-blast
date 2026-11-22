@@ -1,0 +1,137 @@
+package nangorblast.view.gui;
+
+import java.io.IOException;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+
+import javafx.animation.AnimationTimer;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import nangorblast.core.GameSnapshot;
+import nangorblast.core.InputEvent;
+import nangorblast.engine.GameConfig;
+import nangorblast.engine.GameLoop;
+
+/**
+ * Starts the JavaFX view (bonus B01). The same {@link GameLoop} as the CLI runs on its own
+ * {@code game-loop} thread; the JavaFX application thread turns key presses into
+ * {@link InputEvent}s and draws the latest snapshot each frame.
+ */
+public final class GuiLauncher {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GuiLauncher.class);
+
+    /** Handed to the JavaFX application, which JavaFX must create through a no-argument constructor. */
+    private static volatile GameLoop pendingLoop;
+
+    private GuiLauncher() {
+    }
+
+    /**
+     * Blocks until the window closes.
+     *
+     * @throws IOException if JavaFX cannot start, for example when Windows Smart App Control
+     *                     blocks its native libraries
+     */
+    public static void launch(GameLoop loop, GameConfig config) throws IOException, InterruptedException {
+        pendingLoop = Objects.requireNonNull(loop, "loop");
+        try {
+            Application.launch(App.class);
+        } catch (RuntimeException e) {
+            LOG.error("JavaFX failed to start", e);
+            throw new IOException("JavaFX could not start (" + rootMessage(e) + "). If Windows reports that an "
+                    + "Application Control policy blocked a JavaFX DLL, Smart App Control is blocking JavaFX; "
+                    + "play in the terminal instead (run without --gui).", e);
+        } finally {
+            loop.stop();
+        }
+        if (!loop.awaitFinish(2, TimeUnit.SECONDS)) {
+            LOG.warn("Game loop did not stop within 2 s");
+        }
+    }
+
+    private static String rootMessage(Throwable e) {
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        return root.getMessage();
+    }
+
+    /** Maps a JavaFX key press to an {@link InputEvent}; empty for keys the game ignores. */
+    static Optional<InputEvent> toInput(KeyEvent e) {
+        InputEvent.Key key = switch (e.getCode()) {
+            case UP -> InputEvent.Key.UP;
+            case DOWN -> InputEvent.Key.DOWN;
+            case LEFT -> InputEvent.Key.LEFT;
+            case RIGHT -> InputEvent.Key.RIGHT;
+            case ENTER -> InputEvent.Key.ENTER;
+            case ESCAPE -> InputEvent.Key.ESCAPE;
+            case BACK_SPACE -> InputEvent.Key.BACKSPACE;
+            case TAB -> InputEvent.Key.TAB;
+            default -> null;
+        };
+        if (key != null) {
+            return Optional.of(InputEvent.of(key));
+        }
+        String text = e.getText();
+        if (text != null && text.length() == 1 && e.getCode() != KeyCode.UNDEFINED) {
+            return Optional.of(InputEvent.of(text.charAt(0)));
+        }
+        return Optional.empty();
+    }
+
+    /** The JavaFX application. Public because JavaFX instantiates it reflectively. */
+    public static final class App extends Application {
+
+        private final GuiRenderer renderer = new GuiRenderer();
+
+        @Override
+        public void start(Stage stage) {
+            GameLoop loop = pendingLoop;
+            Canvas canvas = new Canvas(GuiRenderer.WIDTH, GuiRenderer.HEIGHT);
+            Scene scene = new Scene(new StackPane(canvas));
+            scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                toInput(e).ifPresent(loop::submit);
+                e.consume();
+            });
+            stage.setOnCloseRequest(e -> loop.submit(InputEvent.of(InputEvent.Key.CLOSE)));
+            stage.setTitle("Nangor Blast");
+            stage.setResizable(false);
+            stage.setScene(scene);
+
+            new AnimationTimer() {
+                private long lastDrawn = -1;
+
+                @Override
+                public void handle(long now) {
+                    if (loop.isFinished()) {
+                        stop();
+                        Platform.exit();
+                        return;
+                    }
+                    GameSnapshot s = loop.latestSnapshot();
+                    if (s.sequence() != lastDrawn) {
+                        renderer.draw(canvas.getGraphicsContext2D(), s);
+                        lastDrawn = s.sequence();
+                    }
+                }
+            }.start();
+
+            stage.show();
+            loop.start();
+            LOG.info("GUI started");
+        }
+    }
+}

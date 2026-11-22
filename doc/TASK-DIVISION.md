@@ -1,8 +1,8 @@
-# Task Division — Nangor Blast
+# Task Division: Nangor Blast
 
-IF2010 Object-Oriented Programming 2026 · Group number: *pending* · Map Type D, White Glacier
+IF2010 Object-Oriented Programming 2026 · Group number: pending · Map Type D, White Glacier
 
-Source for the Milestone 1 task-division PDF. Task IDs match `ARCHITECTURE.md` and `TODO.md`.
+Source for the Milestone 1 task-division PDF, as submitted on 17 Nov 2026. Task IDs match `ARCHITECTURE.md` and `TODO.md`. The live schedule, due dates, and any takeovers under the fallback rule are in `WORKFLOW.md` and `TODO.md`; C-08 (distinct bomb sprites, 1 point, Taufiq) was added on 22 Nov after spec v1.2.
 
 ## Team
 
@@ -15,7 +15,7 @@ Source for the Milestone 1 task-division PDF. Task IDs match `ARCHITECTURE.md` a
 
 ## How the work is split
 
-The game is divided by **concern**, one stream per person, each with its own Java packages. A stream depends only on the shared `core` contracts, which the lead writes first. After that, every member can build and test their stream alone against stub implementations, so nobody waits for anybody else.
+The game is divided by concern, one stream per person, each with its own Java packages. A stream depends only on the shared `core` contracts, which the lead writes first. After that, every member can build and test their stream alone against stub implementations, so nobody waits for anybody else.
 
 Effort is balanced with rough points (1 point ≈ half a day). The numbers are estimates and are reviewed at each integration checkpoint; work is moved if a stream turns out heavier than planned.
 
@@ -26,9 +26,9 @@ Effort is balanced with rough points (1 point ≈ half a day). The numbers are e
 | Arion | 11 | 0 | 11 |
 | Vinandiar | 11 | 4 | 15 |
 
-The split is no longer even: the lead took the GUI bonus (B-01) on 12 Nov at his own request, on top of integration, reviews, and milestone submissions, which are not counted in points. Arion holds no bonus task and is the first candidate to take over work if another stream runs late. Rebalance at checkpoint I-01.
+The split is no longer even: the lead took the GUI bonus (B-01) on 12 Nov at the lead's own request, on top of integration, reviews, and milestone submissions, which are not counted in points. Arion holds no bonus task and is the first candidate to take over work if another stream runs late. Rebalance at checkpoint I-01.
 
-## Taufiq Muhammad Arif — Engine & Integration
+## Taufiq Muhammad Arif: Engine & Integration
 
 Packages: `core`, `engine`, `input`, `view.cli`, `view.gui`
 
@@ -46,7 +46,7 @@ Packages: `core`, `engine`, `input`, `view.cli`, `view.gui`
 
 Lead duties: review and merge PRs, run integration checkpoints, take over any mandatory task that slips (MVP fallback), merge the class diagram and log activity, submit both milestones.
 
-## Arthuro Araf — Player & Arsenal
+## Arthuro Araf: Player & Arsenal
 
 Packages: `player`, `bomb`
 
@@ -61,7 +61,7 @@ Packages: `player`, `bomb`
 | B-02 | Bomb Kick | B02 | 2 |
 | B-04 | Local multiplayer (co-op) | B04 | 2 |
 
-## Arion Togi Mindo Napitupulu — Enemies
+## Arion Togi Mindo Napitupulu: Enemies
 
 Packages: `enemy`
 
@@ -73,7 +73,7 @@ Packages: `enemy`
 | E-04 | Mantis: Scythe Swipe and Jump Slam | F05.3.5 | 2 |
 | E-05 | Mantis: Spiderling (Hatchlings) and Wall Crawl | F05.3.5 | 2 |
 
-## Vinandiar Firdausiyah — World & Editor
+## Vinandiar Firdausiyah: World & Editor
 
 Packages: `world`, `editor`
 

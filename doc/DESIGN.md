@@ -74,6 +74,9 @@ components:
   entity-player-two:
     glyph: "Q"
     textColor: "{colors.player-two}"
+  entity-player-two-invulnerable:
+    glyph: "Q"
+    textColor: "{colors.hud-muted}"
   entity-enemy:
     glyph: "E"
     textColor: "{colors.enemy}"
@@ -129,6 +132,8 @@ A cold, dark arena where anything dangerous is warm and bright. The background a
 
 Glyphs follow the spec legend (F07.2). Three glyphs are the group's additions because the spec defines none: `o` for a bomb, `Q` for the second player, and the inverted `B` for a vulnerable boss.
 
+Pending (C-08, owner Taufiq): spec F02.3 #10 requires each bomb type to look different on the map. Today every bomb uses `entity-bomb` (`o`). C-08 replaces it with one component per `BombType` (Normal, Pumped, Remote), each with its own glyph, and updates `Palette` and `CLASS-DIAGRAM.md` in the same change.
+
 ## Colors
 
 - `{colors.background}` and `{colors.floor}` for empty space. Nothing important uses them.
@@ -147,18 +152,23 @@ Monospace everywhere so the grid stays aligned. `tile` is bold so entities stand
 ## Layout
 
 ```text
-+--------------------------------------------+
-| LIVES 3   SCORE 0000   TIME 300   BOMB NOR |   HUD bar (1 row)
-+--------------------------------------------+
-|                                            |
-|            14 x 10 map grid                |   each tile = {spacing.cell} wide in CLI,
-|                                            |   {spacing.tile} square in GUI
-+--------------------------------------------+
-| message line: errors, pause, boss phase    |   1 row
-+--------------------------------------------+
++----------------------------------------------+
+| LIVES 3   SCORE 0000   TIME 300              |   status row
+| BOMB NOR  CAP 1  RANGE 1                     |   one row per player
+| MANTIS HP 8/8  PHASE 1                       |   boss row
++----------------------------------------------+
+|                                              |
+|            14 x 10 map grid                  |   each tile = {spacing.cell} wide in CLI,
+|                                              |   {spacing.tile} square in GUI
++----------------------------------------------+
+| message line: errors, hints                  |   1 row
++----------------------------------------------+
 ```
 
-- The HUD always shows lives, score, timer, and the selected bomb type (F02.3 #3, F08, F09.3). In co-op it shows lives per player.
+- The HUD always shows lives, score, timer, and the selected bomb type (F02.3 #3, F08, F09.3). In co-op the status row shows lives per player and there is one bomb row per player.
+- The boss row shows Mantis's health and phase, and `VULNERABLE!` during the damage window.
+- Pause and game-over menus are a box drawn over the center of the map.
+- Text is shared by both views through `nangorblast.view.HudText`; glyphs and colors through `nangorblast.view.Palette`.
 - The map is centered. A tile is two characters wide in the CLI so it looks square.
 - Draw order on one tile, top wins: warning or explosion → player → boss → enemy → bomb → power-up → tile.
 - Menus are a centered vertical list with the title above.
@@ -173,17 +183,18 @@ Tiles are square with `{rounded.none}`. In the GUI, bombs and power-ups may use 
 
 ## Components
 
-- **Tiles** — one component per tile type; a destroyed block becomes `tile-floor`.
-- **Entities** — `entity-player-invulnerable` replaces `entity-player` for the 1.5 s after respawn. `entity-boss-vulnerable` replaces `entity-boss` during the 4 s damage window so the player knows when to attack.
-- **Effects** — `effect-warning` marks every tile of an upcoming boss attack for 1 s, then becomes `effect-explosion` colored tiles for the attack duration.
-- **HUD** — `hud-timer-low` applies below 30 s.
-- **Menu** — exactly one `menu-item-selected` at a time.
-- **Messages** — `message-error` for invalid input and invalid map errors.
+- **Tiles**: one component per tile type; a destroyed block becomes `tile-floor`.
+- **Entities**: `entity-player-invulnerable` (and `entity-player-two-invulnerable`) replaces the player component for the 1.5 s after respawn. `entity-boss-vulnerable` replaces `entity-boss` during the 4 s damage window so the player knows when to attack.
+- **Effects**: `effect-warning` marks every tile of an upcoming boss attack for 1 s, then becomes `effect-explosion` colored tiles for the attack duration.
+- **HUD**: `hud-timer-low` applies below 30 s.
+- **Menu**: exactly one `menu-item-selected` at a time.
+- **Messages**: `message-error` for invalid input and invalid map errors.
 
 ## Do's and Don'ts
 
 - **Do** take every glyph and color from this file, in both views.
 - **Do** keep the game readable without color: every state change also changes a glyph or inverts the cell.
 - **Do** add a token here first when a new object needs a glyph or color.
+- **Do** change this file, `nangorblast.view.Palette`, and both views in the same change whenever a glyph or color changes.
 - **Don't** print anything to the terminal outside the renderer; log to a file instead.
 - **Don't** reuse `{colors.warning}` or `{colors.explosion}` for anything harmless.

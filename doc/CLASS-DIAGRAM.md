@@ -1,11 +1,11 @@
-# Class Diagram — Nangor Blast
+# Class Diagram: Nangor Blast
 
 IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 17 Nov 2026
 
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
-- Diagrams 2 and 3 are **implemented** and drawn from the code.
-- Diagrams 4–6 are **planned**: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
+- Diagrams 2 and 3 are implemented and drawn from the code.
+- Diagrams 4 to 6 are planned: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
 
 ## Legend
 
@@ -20,7 +20,7 @@ Structure of the objects in the game. Root package `nangorblast`; source in `src
 | `planned` | Not implemented yet |
 | `+` public, `#` protected, `-` private | Visibility |
 
-## 1. Overview — packages and MVC
+## 1. Overview: packages and MVC
 
 Each stream depends only on `core`. Only `engine` knows the concrete classes and wires them together (`engine.Wiring`).
 
@@ -364,9 +364,9 @@ classDiagram
     NangorBlastException <|-- InvalidConfigException
 ```
 
-`SpriteId` (21 values, one per drawable object) is also in `core`; its glyphs and colors are in `docs/DESIGN.md`.
+`SpriteId` (21 values, one per drawable object) is also in `core`; its glyphs and colors are in `DESIGN.md`.
 
-## 3. Engine, input, and views — Taufiq (implemented)
+## 3. Engine, input, and views: Taufiq (implemented)
 
 ```mermaid
 classDiagram
@@ -556,7 +556,7 @@ classDiagram
 
 `engine.stub` holds placeholders (`StubPlayer`, `StubEnemy`, `StubTile`, `StubMapLoader`, `StubMapValidator`) so the game runs before the other streams land. Each is deleted when its stream replaces it in `Wiring`.
 
-## 4. Player & Arsenal — Arthuro (planned)
+## 4. Player & Arsenal: Arthuro (planned)
 
 ```mermaid
 classDiagram
@@ -654,7 +654,7 @@ classDiagram
 - Bomb Kick (B02) is `Bomb.kick(Direction)`: a kicked bomb moves each tick until blocked while its fuse keeps running.
 - Co-op (B04) reuses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` already holds `List<PlayerAgent>`.
 
-## 5. Enemies — Arion (planned)
+## 5. Enemies: Arion (planned)
 
 ```mermaid
 classDiagram
@@ -782,7 +782,7 @@ classDiagram
 
 The boss cycle is `IDLE → WARNING (1 s) → ATTACKING (attack duration) → COOLDOWN (5 s, vulnerable for the first 4 s after Scythe Swipe or Jump Slam)`.
 
-## 6. World & Editor — Vinandiar (planned)
+## 6. World & Editor: Vinandiar (planned)
 
 ```mermaid
 classDiagram

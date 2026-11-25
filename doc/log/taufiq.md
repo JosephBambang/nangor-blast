@@ -1,0 +1,25 @@
+# Log Activity: Taufiq Muhammad Arif
+
+Taufiq Muhammad Arif / 18225018
+
+| Waktu | Kegiatan | Hasil |
+| --- | --- | --- |
+| 12 November 2026 | Wrote the PRD, architecture plan, task tracker, and workflow (D-00) | Documents merged into `main` with PR #1 |
+| 12 November 2026 | Built the `core` contracts and the runnable stub skeleton (C-02) | Every `core` type compiles; the skeleton starts and draws White Glacier |
+| 12 November 2026 | Built the game loop with the `input`, `game-loop`, and `render` threads (C-03) | `GameLoopTest` passes; a 60 s soak test ran without deadlock or error |
+| 12 November 2026 | Built the state machine, initialization, and restart (C-04) | `GameInitializerTest` and `GameSessionTest` pass; all five game states are reached |
+| 12 November 2026 | Built score, timer, and win and lose rules (C-05) | `RulesTest` and `GameTest` pass |
+| 12 November 2026 | Built the CLI renderer, HUD, input mapping, and menu screens (C-06, C-07) | `CliRendererTest` and `KeyBindingsTest` pass; screenshots match the layout |
+| 15 November 2026 | Scheduled Asistensi 1 (M-01) | Asistensi held before Milestone 1 |
+| 16 November 2026 | Attended Asistensi 1 (M-02) | Form submitted |
+| 17 November 2026 | Rewrote the class diagram to match the code and the spec (M-04) | Class-diagram PDF submitted |
+| 17 November 2026 | Wrote the task-division PDF, invited the assistant, and submitted Milestone 1 (M-03, M-05, M-06) | Milestone 1 submitted |
+| 22 November 2026 | Checked the Gradle and `Makefile` targets with GNU make (C-01) | `make clean`, `make build`, `make test` (78 tests, 0 failures), `make run`, and `make run-gui` work |
+| 22 November 2026 | Aligned the documents with spec v1.2 and moved them to `doc/` (D-01) | Merged with PR #3 |
+| 22 November 2026 | Gave each bomb type its own sprite (C-08) | `PaletteTest` and `CliRendererTest` check three distinct glyphs and colors |
+| 22 November 2026 | Added off-screen GUI tests and fixed the pause and game-over key hint (B-01) | `GuiRendererTest` draws every screen; B-01 waits for the real streams |
+| 22 November 2026 | Wrote the integration-check script and the design-pattern write-up (I-01, B-05) | Merged with PRs #4 and #5 |
+| 22 November 2026 | Removed the `develop` branch so every PR targets `main` | Merged with PR #7 |
+| 25 November 2026 | Reviewed Vinandiar's W-03 PR against F04 and the workflow | PR #8 merged; `ReinforcedBlock`, the task ID, the tracker row, and the log were missing |
+| 25 November 2026 | Took over the rest of W-03: added `ReinforcedBlock`, English comments with spec references, and more block tests | W-03 Done; 107 tests, 0 failures |
+| 25 November 2026 | Moved every Phase 1 due date and I-01 to 28 Nov, and created the log activity files | `WORKFLOW.md`, `TODO.md`, and `doc/log/` updated |

@@ -1,12 +1,16 @@
 package nangorblast.world;
 
-import nangorblast.core.Tile;
-import nangorblast.core.TileReaction;
-import nangorblast.core.MoveEffect;
 import nangorblast.core.DamageSource;
 import nangorblast.core.Entity;
+import nangorblast.core.MoveEffect;
 import nangorblast.core.SpriteId;
+import nangorblast.core.Tile;
+import nangorblast.core.TileReaction;
 
+/**
+ * The exit, {@code X} in the map file (F07.2). It is walkable like the floor; the engine checks
+ * for a player on it in the end check (F09.4).
+ */
 public class ExitTile implements Tile {
 
     @Override
@@ -14,6 +18,7 @@ public class ExitTile implements Tile {
         return true;
     }
 
+    /** The exit does not block an explosion (F03.2 #14). */
     @Override
     public TileReaction onExplosion(DamageSource source) {
         return TileReaction.CONTINUE;

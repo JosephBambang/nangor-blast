@@ -10,7 +10,7 @@ The course asks for a complete game that demonstrates inheritance, abstract clas
 
 ## Key Features
 
-Status on 22 Nov 2026: the engine, game flow, score, terminal view, and JavaFX view are built. Players, bombs, enemies, and map rules run as placeholders in `nangorblast.engine.stub` until each stream replaces them in `engine.Wiring`. Live status is in [`doc/TODO.md`](doc/TODO.md).
+Status on 25 Nov 2026: the engine, game flow, score, terminal view, and JavaFX view are built, and the floor, exit, and three block classes are built and unit-tested. Players, bombs, enemies, the map loader, and map rules run as placeholders in `nangorblast.engine.stub` until each stream replaces them in `engine.Wiring`. Live status is in [`doc/TODO.md`](doc/TODO.md).
 
 | Feature | Status |
 | --- | --- |
@@ -18,7 +18,7 @@ Status on 22 Nov 2026: the engine, game flow, score, terminal view, and JavaFX v
 | F01 Player: movement, lives, respawn | Placeholder player walks; full rules pending (P-01, P-02) |
 | F02 Bombs: Normal, Pumped, Remote | Bomb selection keys, HUD, and one glyph per bomb type (`o`, `O`, `@`) done; bombs pending (A-01 to A-03) |
 | F03 Explosion and chain reaction | Pending (A-04) |
-| F04 Blocks: Indestructible, Destructible, Reinforced | Placeholder tiles; full rules pending (W-03) |
+| F04 Blocks: Indestructible, Destructible, Reinforced | Block rules done and unit-tested (W-03); the game shows them once the map loader is wired (W-01); hidden power-ups pending (W-05) |
 | F05 Enemies: patrol, chase, boss Mantis | Placeholder enemies stand still; behavior pending (E-01 to E-05) |
 | F06 Power-ups | Pickup done in the engine; power-ups pending (W-05) |
 | F07 White Glacier map with Ice Tiles | Layout loads exactly as in the spec; Ice sliding pending (W-04) |

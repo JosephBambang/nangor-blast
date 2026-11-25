@@ -1,11 +1,12 @@
 # Class Diagram: Nangor Blast
 
-IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 17 Nov 2026
+IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 25 Nov 2026
 
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
 - Diagrams 2 and 3 are implemented and drawn from the code.
 - Diagrams 4 to 6 are planned: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
+- Diagram 6 is partly implemented: `FloorTile`, `ExitTile`, `Block`, and its three subclasses are in the code since W-03 (25 Nov) and are drawn from it, without the `planned` stereotype.
 
 ## Legend
 
@@ -782,7 +783,7 @@ classDiagram
 
 The boss cycle is `IDLE → WARNING (1 s) → ATTACKING (attack duration) → COOLDOWN (5 s, vulnerable for the first 4 s after Scythe Swipe or Jump Slam)`.
 
-## 6. World & Editor: Vinandiar (planned)
+## 6. World & Editor: Vinandiar (partly implemented)
 
 ```mermaid
 classDiagram
@@ -808,32 +809,35 @@ classDiagram
     }
 
     class FloorTile {
-        <<planned>>
+        onExplosion returns CONTINUE
     }
     class IceTile {
         <<planned>>
         onEnter returns SLIDE
     }
     class ExitTile {
-        <<planned>>
+        onExplosion returns CONTINUE
     }
     class Block {
-        <<abstract · planned>>
-        #Position position
-        #boolean active
+        <<abstract>>
+        -Position position
+        -boolean active
+        +position() Position
+        +isActive() boolean
         +isWalkable() boolean
-        +afterDestroyed() Tile
+        #breakIntoFloor() Tile
     }
     class IndestructibleBlock {
-        <<planned>>
+        onExplosion returns STOP
     }
     class DestructibleBlock {
-        <<planned>>
-        -Optional~PowerUpType~ hiddenPowerUp
+        onExplosion returns DESTROY
+        -Optional~PowerUpType~ hiddenPowerUp planned W-05
+        +afterDestroyed() Tile
     }
     class ReinforcedBlock {
-        <<planned>>
-        breaks only if breaksReinforced
+        DESTROY if breaksReinforced, else STOP
+        +afterDestroyed() Tile
     }
     Tile <|.. FloorTile
     Tile <|.. IceTile
@@ -842,6 +846,7 @@ classDiagram
     Block <|-- IndestructibleBlock
     Block <|-- DestructibleBlock
     Block <|-- ReinforcedBlock
+    Block ..> FloorTile : becomes when destroyed
 
     class TileFactory {
         <<planned>>

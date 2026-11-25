@@ -74,7 +74,7 @@ Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/t
 | `player` | Arthuro | Planned: `Player`, `DefaultPlayerFactory`. |
 | `bomb` | Arthuro | Planned: `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory`, `Explosion`; Bomb Kick is `Bomb.kick(Direction)`. |
 | `enemy` | Arion | Planned: `Enemy`, `NormalEnemy`, `Hatchling`, `EnemyBehavior`, `PatrolBehavior`, `ChaseBehavior`, `ChaseState`, `BossEnemy`, `AttackPhase`, `Mantis`, `AttackPattern`, `ScytheSwipe`, `JumpSlam`, `Spiderling`, `WallCrawl`, `DefaultEnemyFactory`. |
-| `world` | Vinandiar | Planned: `FloorTile`, `IceTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`, `TileFactory`, `TextMapLoader`, `MapRulesValidator`, `PowerUp`, `PowerUpType`, `PowerUpDropSystem`. |
+| `world` | Vinandiar | `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` (W-03). Planned: `IceTile`, `TileFactory`, `TextMapLoader`, `MapRulesValidator`, `PowerUp`, `PowerUpType`, `PowerUpDropSystem`. |
 | `editor` | Vinandiar | Planned: `MapEditor`, `MapWriter`. |
 
 A stream package imports `nangorblast.core` and its own package, nothing else. Only `engine` wires concrete classes together. This lets four people work without waiting on each other; the one shared dependency is `core`, which was written first and is now frozen.
@@ -122,9 +122,9 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 
 | Concept | Implemented | Planned (task) |
 | --- | --- | --- |
-| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException` | `Entity` to `Enemy` to `BossEnemy` to `Mantis` (E-01, E-03); `Bomb` to three bombs (A-01 to A-03); `Block` to three blocks (W-03) |
-| Abstract class or interface | Abstract: `Entity`, `MenuState`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, the factories | Abstract `Bomb`, `Enemy`, `BossEnemy`, `Block`; interfaces `EnemyBehavior`, `AttackPattern` |
-| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command | `Tile.onExplosion` and `onEnter` per tile (W-03, W-04); `DamageSource.bossDamage` and `breaksReinforced` per bomb (A-02); `AttackPattern.execute` per attack (E-04, E-05) |
+| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException`; `Block` to `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` | `Entity` to `Enemy` to `BossEnemy` to `Mantis` (E-01, E-03); `Bomb` to three bombs (A-01 to A-03) |
+| Abstract class or interface | Abstract: `Entity`, `MenuState`, `Block`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, the factories | Abstract `Bomb`, `Enemy`, `BossEnemy`; interfaces `EnemyBehavior`, `AttackPattern` |
+| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command; `Tile.onExplosion` and `afterDestroyed` per tile and block | `Tile.onEnter` for `IceTile` (W-04); `DamageSource.bossDamage` and `breaksReinforced` per bomb (A-02); `AttackPattern.execute` per attack (E-04, E-05) |
 | Generics | `Grid<T>`; `EventBus.subscribe(Class<E>, Listener<? super E>)` with `E extends GameEvent`; `Optional<PlayerAgent>` role queries | None |
 | Exceptions | `MapLoadException` (I/O, bad symbol), `InvalidMapException` (fails F00.3), `InvalidConfigException` (bad `config/game.properties`), all under `NangorBlastException` | Thrown by `TextMapLoader` and `MapRulesValidator` (W-01, W-02) |
 | Collections | `EnumMap<EntityKind, List<Entity>>` in `Game`; `ConcurrentLinkedQueue<InputEvent>`; `Map<InputEvent, Binding>` in `KeyBindings`; `ArrayDeque` and `HashSet<Position>` BFS in `Game.nearestFreeTile` | `Deque` for chain explosions (A-04); `List<AttackPattern>` in `BossEnemy` (E-03) |

@@ -155,7 +155,7 @@ As a player, I want to pause and restart so that I control the session.
 | 4 | Must Hatchlings be defeated to win? | Asistensi 2. Proposed default until then, awaiting Taufiq's confirmation: Hatchlings are not `requiredForWin` | 3 Dec |
 | 5 | How is the guaranteed Remote Detonator placed: a fixed tile or a forced drop? | Vinandiar | 26 Nov |
 | 6 | Is the Reinforced Block required on a map that does not contain one? It is built anyway for the Map Maker. | Asistensi 2 | 3 Dec |
-| 7 | Base speeds for player, enemies, and Mantis; final key bindings | Team | 24 Nov |
+| 7 | Base speeds for player, enemies, and Mantis; final key bindings | Team | 28 Nov (with P-01) |
 | 9 | Do Hatchlings give 100 points each? Mantis can summon them repeatedly, so the score could be farmed. The engine awards each enemy's own `scoreValue`, so the enemy stream decides. | Asistensi 2; Arion proposes a value by 27 Nov | 3 Dec |
 | 10 | What is Mantis's "batas area pertarungan" (F05.3.1 rule 6) and the "dinding arena" path for Wall Crawl? The map marks only the boss spawn `B`. | Asistensi 2; Arion proposes an area by 27 Nov | 3 Dec |
 | 11 | On Windows cmd and PowerShell, Lanterna opens its own terminal-emulator window instead of using the console (Linux and macOS use the real terminal). Does this count as a CLI game? | Asistensi 2 | 3 Dec |

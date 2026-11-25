@@ -1,6 +1,6 @@
 ---
 name: integration-check
-description: Use at a Nangor Blast integration checkpoint (I-01 on 25 Nov, I-02 on 30 Nov, I-03 before the release) to run the manual test script on the integrated build on main and record which acceptance criteria pass.
+description: Use at a Nangor Blast integration checkpoint (I-01 on 28 Nov, I-02 on 30 Nov, I-03 before the release) to run the manual test script on the integrated build on main and record which acceptance criteria pass.
 ---
 
 # Integration Check

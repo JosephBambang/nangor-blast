@@ -4,13 +4,13 @@ How the team and any coding agent work on this repository. Scope is in `PRD.md`,
 
 ## Schedule
 
-Re-planned on 22 Nov 2026 (option C): every task keeps its owner and gets a first-PR date. A task that misses its date moves to the lead under the fallback rule below. Every bonus stays in scope.
+Re-planned on 22 Nov 2026 (option C): every task keeps its owner and gets a first-PR date. A task that misses its date moves to the lead under the fallback rule below. Every bonus stays in scope. On 25 Nov the lead moved every Phase 1 first-PR date and I-01 to 28 Nov; Phase 2 and later dates are unchanged.
 
 | Phase | Dates (2026) | Goal | Exit check |
 | --- | --- | --- | --- |
 | 0 Foundation | 12 to 14 Nov | Documents, scaffold, `core` contracts, stub skeleton | C-02 Done |
 | Milestone 1 | by 17 Nov 20.10 | Asistensi 1, class-diagram PDF, task-division PDF, assistant invited | Done (submitted) |
-| 1 MVP | 22 to 25 Nov | First PR for P-01, A-01, E-01, W-01, W-03 by 24 Nov; for P-02, A-04 by 25 Nov | I-01 on 25 Nov: menu to `WIN` or `LOSE` with the real streams |
+| 1 MVP | 22 to 28 Nov | First PR for P-01, A-01, E-01, W-01, W-03, P-02, A-04 by 28 Nov | I-01 on 28 Nov: menu to `WIN` or `LOSE` with the real streams |
 | 2 Full mandatory | 26 to 30 Nov | A-02, A-03, E-02 to E-05, W-02, W-04, W-05, C-08 | I-02 on 30 Nov: feature freeze, US-01 to US-09 pass |
 | 3 Bonus | 26 Nov to 2 Dec | B-02 starts after A-04, B-04 after P-02, B-03 after W-02; B-01 final check after I-01; B-05 audit after I-02 | Every bonus merged by 2 Dec |
 | 4 Release | 1 to 4 Dec | Asistensi 2 (contact the assistant by 1 Dec, held by 3 Dec), I-03 full test, buklet, log activity, release | M-10 before 4 Dec 20.10 |
@@ -19,7 +19,7 @@ Re-planned on 22 Nov 2026 (option C): every task keeps its owner and gets a firs
 
 The lead is responsible for a playable game with every bonus. At each checkpoint (I-01, I-02, I-03) the lead runs `skills/integration-check/SKILL.md` on `main`; its result decides which tasks the fallback rule applies to.
 
-- **Mandatory tasks.** A Phase 1 task with no merged PR by its first-PR date, or any Must task not Done at I-01 (25 Nov) or I-02 (30 Nov), is taken over by the lead with a minimal implementation on a `feature/` or `fix/` branch.
+- **Mandatory tasks.** A Phase 1 task with no merged PR by its first-PR date, or any Must task not Done at I-01 (28 Nov) or I-02 (30 Nov), is taken over by the lead with a minimal implementation on a `feature/` or `fix/` branch.
 - **Bonus tasks.** A bonus with no merged PR by 1 Dec is taken over by the lead, with Arion as backup because Arion holds no bonus task.
 - The original owner is told first and keeps the task only with a concrete finish time within 24 hours.
 - Takeovers are recorded in `TODO.md` and in the log activity of both people.

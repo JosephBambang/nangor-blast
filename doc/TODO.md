@@ -7,7 +7,7 @@ Local tracker. IDs, completion criteria, and dependencies come from `ARCHITECTUR
 - **Due:** the date the task's PR must be merged into `main`. In Phase 1 it is the first-PR tripwire; a task that misses it goes to the lead.
 - **Updating:** change your own rows in the same PR as the work. For `Blocked`, say what must happen first.
 
-Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams; Arthuro, Arion, and Vinandiar have no commits yet. The lead's work is merged into `main` (PRs #3 to #6, 22 Nov). The `develop` branch was removed the same day, so every PR now targets `main`.
+Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams. Vinandiar's first PR (#8, W-03) is merged into `main`, and the lead completed W-03 the same day; Arthuro and Arion have no commits yet. On 25 Nov the lead moved every Phase 1 due date and I-01 to 28 Nov. Every PR targets `main`.
 
 ## Progress
 
@@ -16,7 +16,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
 | Enemies | Arion | 0 / 5 | None |
-| World & Editor | Vinandiar | 0 / 5 | 0 / 1 |
+| World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
 ## Phase 0 and Milestone 1 (12 to 17 Nov)
@@ -33,7 +33,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | M-05 | Task-division PDF | Taufiq | Milestone 1 | Must | None | 17 Nov | Done | Submitted. Pending: add the submitted PDF to `doc/`. |
 | M-06 | Submit Milestone 1 form | Taufiq | Milestone 1 | Must | M-03, M-04, M-05 | 17 Nov | Done | Form submitted. No `milestone-1` tag was created; none is required by the spec. |
 
-## Phase 1: MVP (22 to 25 Nov)
+## Phase 1: MVP (22 to 28 Nov)
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,14 +43,14 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-05 | Score, timer, win/lose | Taufiq | F08, F09.4 | Must | C-04 | 14 Nov | Done | 12 Nov. `RulesTest`, `GameTest`: 100 and 500 from `EnemyDefeated`; bonus 100 per life and 10 per second only on WIN and once; timer 0 or no lives gives LOSE; WIN needs all `requiredForWin` enemies gone and a player on X. |
 | C-06 | CLI renderer and HUD | Taufiq | F09.3, F07.2 | Must | C-02 | 14 Nov | Done | 12 Nov. `CliRendererTest` on a virtual terminal: `DESIGN.md` glyphs, map row text, lives, score, timer, selected bomb, boss HP. Screenshots of the real window match the layout. Lanterna redraws only changed cells; flicker was checked on still screenshots only. |
 | C-07 | Input mapping; menu, how-to-play, pause, end screens | Taufiq | F09.1, F09.5 | Must | C-04 | 14 Nov | Done | 12 Nov. `GameSessionTest`, `KeyBindingsTest`: F09.1.2 #1 to #6 (invalid key shows an error), How to Play lists configured keys, pause freezes the timer and entities, resume continues, restart and back-to-menu work. Keys are in `config/game.properties`. |
-| P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 24 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
-| A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 24 Nov | Pending | None |
-| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 24 Nov | Pending | Replace `StubEnemy` in `Wiring`. |
-| W-01 | `TextMapLoader`, `TileFactory`: map file, spawn data | Vinandiar | F00.2, F07.1, F07.2, F07.3.4 | Must | C-02 | 24 Nov | Pending | Replace `StubMapLoader` in `Wiring`. |
-| W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar | F04 | Must | C-02 | 24 Nov | Pending | Replace `StubTile`. |
-| P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 25 Nov | Pending | None |
-| A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 25 Nov | Pending | None |
-| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `main`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
+| P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 28 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
+| A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 28 Nov | Pending | None |
+| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 28 Nov | Pending | Replace `StubEnemy` in `Wiring`. |
+| W-01 | `TextMapLoader`, `TileFactory`: map file, spawn data | Vinandiar | F00.2, F07.1, F07.2, F07.3.4 | Must | C-02 | 28 Nov | Pending | Replace `StubMapLoader` in `Wiring`. `TileFactory` maps `#`, `D`, `R`, `.`, `X` to the W-03 classes, which also retires `StubTile`. |
+| W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar; `ReinforcedBlock` by Taufiq | F04 | Must | C-02 | 28 Nov | Done | 25 Nov. Vinandiar merged `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock` with tests (PR #8). The lead added `ReinforcedBlock` (takeover of the missing class, `fix/W-03-block-cleanup`), English comments with spec references, and tests that a destroyed block becomes inactive. Checked: F04.1, F04.2.1 #1, #2, F04.2.2 #1, #2, #4, F04.2.3 #1 to #4; a destroyed block becomes walkable floor; `./gradlew test` 107 tests, 0 failures. Left for W-05: the hidden power-up of F04.2.2 #3. The tiles reach the game when W-01 wires `TileFactory`. PR #8 was merged with a merge commit and no `(W-03)` suffix; later PRs use squash merge. |
+| P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 28 Nov | Pending | None |
+| A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 28 Nov | Pending | None |
+| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 28 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `main`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
 
 ## Phase 2: Full mandatory (26 to 30 Nov)
 
@@ -87,14 +87,16 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 | M-07 | Asistensi 2; forms within 1 h | All | Asistensi | Must | I-02 | 3 Dec | Pending | Contact the assistant by 1 Dec; bring the open PRD pending decisions. |
 | I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 23) with bonuses on. |
 | M-08 | Buklet: A5, at most 15 pages, PDF in `doc/` | All; editor pending | Buklet | Must | I-02 | 3 Dec | Pending | Pending: the team picks an editor. Each member writes their stream's section. |
-| M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | Pending | Everyone logs in `doc/log/<name>.md` from now on, including work done since 12 Nov. |
+| M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | In progress | 25 Nov: `doc/log/` has one file per member. Taufiq's and Vinandiar's files hold the work in the repository from 12 to 25 Nov, drafted by the lead from the commits and this tracker; each member confirms or rewrites their rows in their own words. Arthuro's and Arion's files hold Asistensi 1 and the class diagram. Everyone adds a row whenever they work. |
 | M-10 | Release `v1.0.0`, repository public, submit form | Taufiq | Milestone 2 | Must | I-03, M-08, M-09 | 4 Dec | Pending | Publish by midday 4 Dec; deadline 20.10. |
 
 ## Blockers and Open Questions
 
 | # | Item | Waiting on |
 | --- | --- | --- |
-| 1 | Arthuro, Arion, and Vinandiar have no commits on 22 Nov | Their first PRs by 24 Nov, branched from `main`; otherwise the fallback rule applies |
+| 1 | Arthuro and Arion have no commits on 25 Nov; Vinandiar has W-03 merged, and W-01 is not started | Their first PRs by 28 Nov, branched from `main`; otherwise the fallback rule applies |
 | 2 | PRD pending decisions 1 to 7 and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
 | 3 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
 | 4 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |
+| 5 | A-02, A-03, and E-02 are due 27 Nov but depend on A-01 and E-01, which are now due 28 Nov; E-03 and W-02 are due on the same day as their dependency | Pending: Taufiq decides whether to move these Phase 2 dates |
+| 6 | Branches of merged PRs #3 to #8 are still on `origin`, against branch rule 4 | Taufiq deletes them |

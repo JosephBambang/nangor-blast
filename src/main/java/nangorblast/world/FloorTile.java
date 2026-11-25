@@ -1,12 +1,13 @@
 package nangorblast.world;
 
-import nangorblast.core.Tile;
-import nangorblast.core.TileReaction;
-import nangorblast.core.MoveEffect;
 import nangorblast.core.DamageSource;
 import nangorblast.core.Entity;
+import nangorblast.core.MoveEffect;
 import nangorblast.core.SpriteId;
+import nangorblast.core.Tile;
+import nangorblast.core.TileReaction;
 
+/** An empty walkable tile, {@code .} in the map file (F07.2); a destroyed block becomes one. */
 public class FloorTile implements Tile {
 
     @Override
@@ -14,6 +15,7 @@ public class FloorTile implements Tile {
         return true;
     }
 
+    /** The explosion passes over the floor and keeps spreading (F03.2 #1). */
     @Override
     public TileReaction onExplosion(DamageSource source) {
         return TileReaction.CONTINUE;

@@ -36,6 +36,14 @@ class DestructibleBlockTest {
         assertNotSame(block, replacement);
         assertTrue(replacement.isWalkable());
         assertEquals(SpriteId.FLOOR, replacement.sprite());
+        assertFalse(block.isActive());
+    }
+
+    @Test
+    void blockShouldStayActiveUntilDestroyed() {
+        block.onExplosion(null);
+
+        assertTrue(block.isActive());
     }
 
     @Test

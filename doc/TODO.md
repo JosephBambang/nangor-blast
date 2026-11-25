@@ -15,13 +15,8 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-<<<<<<< HEAD
-| Enemies | Arion | 1 / 5 | None |
-| World & Editor | Vinandiar | 0 / 5 | 0 / 1 |
-=======
 | Enemies | Arion | 0 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
->>>>>>> origin/main
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
 ## Phase 0 and Milestone 1 (12 to 17 Nov)
@@ -48,16 +43,6 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-05 | Score, timer, win/lose | Taufiq | F08, F09.4 | Must | C-04 | 14 Nov | Done | 12 Nov. `RulesTest`, `GameTest`: 100 and 500 from `EnemyDefeated`; bonus 100 per life and 10 per second only on WIN and once; timer 0 or no lives gives LOSE; WIN needs all `requiredForWin` enemies gone and a player on X. |
 | C-06 | CLI renderer and HUD | Taufiq | F09.3, F07.2 | Must | C-02 | 14 Nov | Done | 12 Nov. `CliRendererTest` on a virtual terminal: `DESIGN.md` glyphs, map row text, lives, score, timer, selected bomb, boss HP. Screenshots of the real window match the layout. Lanterna redraws only changed cells; flicker was checked on still screenshots only. |
 | C-07 | Input mapping; menu, how-to-play, pause, end screens | Taufiq | F09.1, F09.5 | Must | C-04 | 14 Nov | Done | 12 Nov. `GameSessionTest`, `KeyBindingsTest`: F09.1.2 #1 to #6 (invalid key shows an error), How to Play lists configured keys, pause freezes the timer and entities, resume continues, restart and back-to-menu work. Keys are in `config/game.properties`. |
-<<<<<<< HEAD
-| P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 24 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
-| A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 24 Nov | Pending | None |
-| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 24 Nov | Done | `NormalEnemyTest`, `PatrolBehaviorTest`, `DefaultEnemyFactoryTest` on `FakeWorld`: 1 health, 100 points, dies only to explosions and scores once, blocks movers, steps at its speed (2 tiles/s until PRD pending #7), patrols back and forth on the longest straight line through its spawn and turns around when blocked. `Wiring` now builds normal enemies with `DefaultEnemyFactory`; the boss stays `StubEnemy` until E-03. |
-| W-01 | `TextMapLoader`, `TileFactory`: map file, spawn data | Vinandiar | F00.2, F07.1, F07.2, F07.3.4 | Must | C-02 | 24 Nov | Pending | Replace `StubMapLoader` in `Wiring`. |
-| W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar | F04 | Must | C-02 | 24 Nov | Pending | Replace `StubTile`. |
-| P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 25 Nov | Pending | None |
-| A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 25 Nov | Pending | None |
-| I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 25 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `main`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
-=======
 | P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 28 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
 | A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 28 Nov | Pending | None |
 | E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 28 Nov | Pending | Replace `StubEnemy` in `Wiring`. |
@@ -66,7 +51,6 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 28 Nov | Pending | None |
 | A-04 | `Explosion`: propagation, damage, chain reaction | Arthuro | F03, F02.3 #7, #8 | Must | A-01 | 28 Nov | Pending | None |
 | I-01 | Integration checkpoint 1: playable menu to WIN or LOSE with the real streams | Taufiq and all | F09 | Must | Phase 1 tasks | 28 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 9) on `main`. The lead takes over any Phase 1 task without a merged PR (fallback rule). |
->>>>>>> origin/main
 
 ## Phase 2: Full mandatory (26 to 30 Nov)
 

@@ -15,7 +15,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-| Enemies | Arion | 0 / 5 | None |
+| Enemies | Arion | 1 / 5 | None |
 | World & Editor | Vinandiar | 0 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
@@ -45,7 +45,7 @@ Last updated: 22 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-07 | Input mapping; menu, how-to-play, pause, end screens | Taufiq | F09.1, F09.5 | Must | C-04 | 14 Nov | Done | 12 Nov. `GameSessionTest`, `KeyBindingsTest`: F09.1.2 #1 to #6 (invalid key shows an error), How to Play lists configured keys, pause freezes the timer and entities, resume continues, restart and back-to-menu work. Keys are in `config/game.properties`. |
 | P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 24 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
 | A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 24 Nov | Pending | None |
-| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 24 Nov | Pending | Replace `StubEnemy` in `Wiring`. |
+| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 24 Nov | Done | `NormalEnemyTest`, `PatrolBehaviorTest`, `DefaultEnemyFactoryTest` on `FakeWorld`: 1 health, 100 points, dies only to explosions and scores once, blocks movers, steps at its speed (2 tiles/s until PRD pending #7), patrols back and forth on the longest straight line through its spawn and turns around when blocked. `Wiring` now builds normal enemies with `DefaultEnemyFactory`; the boss stays `StubEnemy` until E-03. |
 | W-01 | `TextMapLoader`, `TileFactory`: map file, spawn data | Vinandiar | F00.2, F07.1, F07.2, F07.3.4 | Must | C-02 | 24 Nov | Pending | Replace `StubMapLoader` in `Wiring`. |
 | W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar | F04 | Must | C-02 | 24 Nov | Pending | Replace `StubTile`. |
 | P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 25 Nov | Pending | None |

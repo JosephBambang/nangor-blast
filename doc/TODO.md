@@ -15,7 +15,7 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-| Enemies | Arion | 0 / 5 | None |
+| Enemies | Arion | 2 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
@@ -45,7 +45,7 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-07 | Input mapping; menu, how-to-play, pause, end screens | Taufiq | F09.1, F09.5 | Must | C-04 | 14 Nov | Done | 12 Nov. `GameSessionTest`, `KeyBindingsTest`: F09.1.2 #1 to #6 (invalid key shows an error), How to Play lists configured keys, pause freezes the timer and entities, resume continues, restart and back-to-menu work. Keys are in `config/game.properties`. |
 | P-01 | `Player`, `DefaultPlayerFactory`: movement, collision | Arthuro | F01.1, F01.2.1, F01.2.3 | Must | C-02 | 28 Nov | Pending | Replace `StubPlayer` in `Wiring`. Needs PRD pending #7 (base speed). |
 | A-01 | `Bomb`, `NormalBomb`, `BombFactory`: placement, capacity | Arthuro | F02.1, F02.2.1, F02.3, F01.2.5 | Must | C-02 | 28 Nov | Pending | None |
-| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 28 Nov | Pending | Replace `StubEnemy` in `Wiring`. |
+| E-01 | `Enemy`, `NormalEnemy`, `PatrolBehavior`, `DefaultEnemyFactory` | Arion | F05.1, F05.2 | Must | C-02 | 28 Nov | Done | 25 Nov. `NormalEnemyTest`, `PatrolBehaviorTest`, `DefaultEnemyFactoryTest` on `FakeWorld`: 1 health, 100 points, dies only to explosions and scores once, blocks movers, steps at its speed (2 tiles/s until PRD pending #7), patrols back and forth on the longest straight line through its spawn and turns around when blocked. `Wiring` builds normal enemies with `DefaultEnemyFactory`; the boss stays `StubEnemy` until E-03. |
 | W-01 | `TextMapLoader`, `TileFactory`: map file, spawn data | Vinandiar | F00.2, F07.1, F07.2, F07.3.4 | Must | C-02 | 28 Nov | Pending | Replace `StubMapLoader` in `Wiring`. `TileFactory` maps `#`, `D`, `R`, `.`, `X` to the W-03 classes, which also retires `StubTile`. |
 | W-03 | `FloorTile`, `ExitTile`, `Block` and its three subclasses | Vinandiar; `ReinforcedBlock` by Taufiq | F04 | Must | C-02 | 28 Nov | Done | 25 Nov. Vinandiar merged `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock` with tests (PR #8). The lead added `ReinforcedBlock` (takeover of the missing class, `fix/W-03-block-cleanup`), English comments with spec references, and tests that a destroyed block becomes inactive. Checked: F04.1, F04.2.1 #1, #2, F04.2.2 #1, #2, #4, F04.2.3 #1 to #4; a destroyed block becomes walkable floor; `./gradlew test` 107 tests, 0 failures. Left for W-05: the hidden power-up of F04.2.2 #3. The tiles reach the game when W-01 wires `TileFactory`. PR #8 was merged with a merge commit and no `(W-03)` suffix; later PRs use squash merge. |
 | P-02 | `Player` lives, damage, invulnerability, respawn | Arthuro | F01.2.2, F01.2.4 | Must | P-01 | 28 Nov | Pending | None |
@@ -59,7 +59,7 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-08 | Distinct bomb sprites: one `SpriteId` per `BombType` | Taufiq | F02.3 #10 | Must | C-06 | 27 Nov | Done | 22 Nov. `SpriteId.BOMB` replaced by `BOMB_NORMAL` (`o`), `BOMB_PUMPED` (`O`), `BOMB_REMOTE` (`@`), each with its own `DESIGN.md` color token; `PaletteTest` checks three distinct glyphs and colors that no other sprite uses; `CliRendererTest` renders the three on row 2; `CLASS-DIAGRAM.md` counts 23 values. For Arthuro: each `Bomb` subclass returns its own value from `sprite()`. |
 | A-02 | `PumpedBomb` and bomb selection | Arthuro | F02.2.2, F02.3.2, F02.3 #2, #4 | Must | A-01 | 27 Nov | Pending | None |
 | A-03 | `RemoteBomb` and detonate | Arthuro | F02.2.3, F02.3.3 | Must | A-01 | 27 Nov | Pending | None |
-| E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Pending | None |
+| E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Done | 27 Nov. `ChaseBehaviorTest`: patrols while the player is 4 or more tiles away, switches to `CHASE` at 3 tiles and follows the shortest open path (goes around walls), ignores a player with no lives, and walks back to the nearest tile of its patrol path when the player leaves. `DefaultEnemyFactoryTest`: 3 patrol and 2 chase enemies (spawn indices 2 and 4, the two farthest from the player spawn, so no chaser starts in range). |
 | W-02 | `MapRulesValidator` | Vinandiar | F00.3 | Must | W-01 | 28 Nov | Pending | Replace `StubMapValidator`. B-03 starts after this merges. |
 | W-04 | `IceTile` sliding | Vinandiar | F07.3.4, F01.2.1 | Must | W-03 | 28 Nov | Pending | PRD pending #3 has a proposed default (player only) awaiting Taufiq. |
 | E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Pending | PRD pending #10: Arion proposes the arena area by 27 Nov. |

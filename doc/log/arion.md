@@ -6,3 +6,5 @@ Arion Togi Mindo Napitupulu / 18225030
 | --- | --- | --- |
 | 16 November 2026 | Attended Asistensi 1 (M-02) | Form submitted |
 | 17 November 2026 | Contributed the Enemies part of the class diagram (M-04) | Class-diagram PDF submitted |
+| 25 November 2026 | Built the normal enemy with patrol behavior and the enemy factory (E-01) | Merged into `main`; enemy tests pass |
+| 27 November 2026 | Built the chase behavior; two of the five enemies now chase the player (E-02) | Tests pass; PR opened |

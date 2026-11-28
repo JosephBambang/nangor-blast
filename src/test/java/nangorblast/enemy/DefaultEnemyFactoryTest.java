@@ -41,6 +41,28 @@ class DefaultEnemyFactoryTest {
     }
 
     @Test
+    void threePatrolAndTwoChase() {
+        DefaultEnemyFactory factory = new DefaultEnemyFactory();
+        MapData map = whiteGlacier();
+        long chasers = 0;
+        for (int i = 0; i < SPAWNS.size(); i++) {
+            NormalEnemy enemy = (NormalEnemy) factory.createNormalEnemy(i, SPAWNS.get(i), map);
+            if (enemy.behavior() instanceof ChaseBehavior) {
+                chasers++;
+            }
+        }
+        assertEquals(2, chasers);
+    }
+
+    @Test
+    void noChaserStartsWithinRangeOfThePlayer() {
+        MapData map = whiteGlacier();
+        for (int i : DefaultEnemyFactory.CHASE_INDICES) {
+            assertTrue(SPAWNS.get(i).manhattan(map.playerSpawn()) > ChaseBehavior.DETECTION_RANGE);
+        }
+    }
+
+    @Test
     void createsAPatrollingNormalEnemyForEverySpawn() {
         DefaultEnemyFactory factory = new DefaultEnemyFactory();
         MapData map = whiteGlacier();
@@ -48,7 +70,12 @@ class DefaultEnemyFactoryTest {
             Entity entity = factory.createNormalEnemy(i, SPAWNS.get(i), map);
             NormalEnemy enemy = assertInstanceOf(NormalEnemy.class, entity);
             assertEquals(SPAWNS.get(i), enemy.position());
-            PatrolBehavior patrol = assertInstanceOf(PatrolBehavior.class, enemy.behavior());
+            PatrolBehavior patrol;
+            if (DefaultEnemyFactory.CHASE_INDICES.contains(i)) {
+                patrol = assertInstanceOf(ChaseBehavior.class, enemy.behavior()).patrol();
+            } else {
+                patrol = assertInstanceOf(PatrolBehavior.class, enemy.behavior());
+            }
             assertTrue(patrol.path().contains(SPAWNS.get(i)));
             assertTrue(patrol.path().size() >= 2, "enemy " + i + " has room to patrol");
         }

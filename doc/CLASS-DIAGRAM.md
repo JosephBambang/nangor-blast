@@ -1,11 +1,12 @@
 # Class Diagram: Nangor Blast
 
-IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 25 Nov 2026
+IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 28 Nov 2026
 
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
 - Diagrams 2 and 3 are implemented and drawn from the code.
 - Diagrams 4 to 6 are planned: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
+- Diagram 5 is partly implemented: `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `ChaseBehavior`, `ChaseState`, and `DefaultEnemyFactory` are in the code since E-01 (25 Nov) and E-02 (27 Nov) and are drawn from it, without the `planned` stereotype.
 - Diagram 6 is partly implemented: `FloorTile`, `ExitTile`, `Block`, and its three subclasses are in the code since W-03 (25 Nov) and are drawn from it, without the `planned` stereotype.
 
 ## Legend
@@ -655,7 +656,7 @@ classDiagram
 - Bomb Kick (B02) is `Bomb.kick(Direction)`: a kicked bomb moves each tick until blocked while its fuse keeps running.
 - Co-op (B04) reuses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` already holds `List<PlayerAgent>`.
 
-## 5. Enemies: Arion (planned)
+## 5. Enemies: Arion (partly implemented)
 
 ```mermaid
 classDiagram
@@ -672,46 +673,58 @@ classDiagram
     }
 
     class Enemy {
-        <<abstract · planned>>
+        <<abstract>>
         #int health
+        #int maxHealth
         #double speed
         #int scoreValue
+        #Direction direction
+        -double moveCooldown
+        #tickCooldown(double dt)
+        #canStep() boolean
+        #tryStep(Direction, GameWorld) boolean
+        #damageFrom(DamageSource) int
         +onHit(DamageSource, GameWorld)
+        +blocks(Entity) boolean
     }
     class NormalEnemy {
-        <<planned>>
+        +double BASE_SPEED = 2.0$
         -EnemyBehavior behavior
+        +update(double dt, GameWorld)
+        +setBehavior(EnemyBehavior)
     }
     class Hatchling {
         <<planned>>
         always chases
     }
     class EnemyBehavior {
-        <<interface · planned>>
+        <<interface>>
         +nextMove(Enemy, GameWorld) Optional~Direction~
     }
     class PatrolBehavior {
-        <<planned>>
         -List~Position~ path
         -int index
+        -int step
+        +alongLongestLine(Position, Grid~Tile~)$ PatrolBehavior
+        +path() List~Position~
     }
     class ChaseBehavior {
-        <<planned>>
-        -int detectionRange = 3
+        +int DETECTION_RANGE = 3$
         -ChaseState state
         -PatrolBehavior patrol
+        ~firstStepTo(Enemy, GameWorld, Predicate~Position~)$ Optional~Direction~
+        +state() ChaseState
     }
     class ChaseState {
-        <<enumeration · planned>>
+        <<enumeration>>
         PATROL
         CHASE
     }
 
     class BossEnemy {
         <<abstract · planned>>
-        #int maxHealth
+        maxHealth and direction from Enemy
         #int currentPhase
-        #Direction direction
         #AttackPattern attackPattern
         #double attackCooldown
         #boolean vulnerable
@@ -755,7 +768,9 @@ classDiagram
         <<planned>>
     }
     class DefaultEnemyFactory {
-        <<planned>>
+        +Set~Integer~ CHASE_INDICES = 2, 4$
+        +createNormalEnemy(int, Position, MapData) Entity
+        +createBoss(Position, MapData) Entity
     }
 
     Entity <|-- Enemy
@@ -777,7 +792,7 @@ classDiagram
     AttackPattern <|.. WallCrawl
     Spiderling ..> Hatchling : spawns
     EnemyFactory <|.. DefaultEnemyFactory
-    DefaultEnemyFactory ..> NormalEnemy : creates 5
+    DefaultEnemyFactory ..> NormalEnemy : creates 5, 3 patrol and 2 chase
     DefaultEnemyFactory ..> Mantis : creates 1
 ```
 
@@ -915,8 +930,8 @@ classDiagram
 | F02.1 Bomb | position, type, owner, fuseTime, blastRange, active | `Bomb` (diagram 4); `position`, `active` from `Entity` |
 | F03.1 Explosion | position, blastRange, duration, owner, active | `Explosion` (diagram 4) |
 | F04.1 Block | position, active | `Block` (diagram 6) |
-| F05.1 Enemy | position, health, speed, scoreValue, active | `Enemy` (diagram 5) |
-| F05.3.1 Boss | maxHealth, currentPhase, direction, attackPattern, attackCooldown, vulnerable | `BossEnemy` (diagram 5) |
+| F05.1 Enemy | position, health, speed, scoreValue, active | `Enemy` (diagram 5); `position`, `active` from `Entity` |
+| F05.3.1 Boss | maxHealth, currentPhase, direction, attackPattern, attackCooldown, vulnerable | `BossEnemy` (diagram 5); `maxHealth`, `direction` from `Enemy` |
 | F06.1 Power-Up | position, type, active | `PowerUp` (diagram 6) |
 
 ## Required concepts in the diagrams

@@ -23,3 +23,4 @@ Taufiq Muhammad Arif / 18225018
 | 25 November 2026 | Reviewed Vinandiar's W-03 PR against F04 and the workflow | PR #8 merged; `ReinforcedBlock`, the task ID, the tracker row, and the log were missing |
 | 25 November 2026 | Took over the rest of W-03: added `ReinforcedBlock`, English comments with spec references, and more block tests | W-03 Done; 107 tests, 0 failures |
 | 25 November 2026 | Moved every Phase 1 due date and I-01 to 28 Nov, and created the log activity files | `WORKFLOW.md`, `TODO.md`, and `doc/log/` updated |
+| 28 November 2026 | Reviewed Arion's E-01 and E-02 PRs against F05.1, F05.2, and the workflow | Code and tests meet the spec (128 tests, 0 failures); updated class diagram 5, `ARCHITECTURE.md`, README, and `TODO.md` |

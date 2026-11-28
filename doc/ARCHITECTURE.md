@@ -73,7 +73,7 @@ Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/t
 | `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`. |
 | `player` | Arthuro | Planned: `Player`, `DefaultPlayerFactory`. |
 | `bomb` | Arthuro | Planned: `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory`, `Explosion`; Bomb Kick is `Bomb.kick(Direction)`. |
-| `enemy` | Arion | Planned: `Enemy`, `NormalEnemy`, `Hatchling`, `EnemyBehavior`, `PatrolBehavior`, `ChaseBehavior`, `ChaseState`, `BossEnemy`, `AttackPhase`, `Mantis`, `AttackPattern`, `ScytheSwipe`, `JumpSlam`, `Spiderling`, `WallCrawl`, `DefaultEnemyFactory`. |
+| `enemy` | Arion | `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `DefaultEnemyFactory` (E-01); `ChaseBehavior`, `ChaseState` (E-02). Planned: `Hatchling`, `BossEnemy`, `AttackPhase`, `Mantis`, `AttackPattern`, `ScytheSwipe`, `JumpSlam`, `Spiderling`, `WallCrawl`. |
 | `world` | Vinandiar | `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` (W-03). Planned: `IceTile`, `TileFactory`, `TextMapLoader`, `MapRulesValidator`, `PowerUp`, `PowerUpType`, `PowerUpDropSystem`. |
 | `editor` | Vinandiar | Planned: `MapEditor`, `MapWriter`. |
 
@@ -122,12 +122,12 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 
 | Concept | Implemented | Planned (task) |
 | --- | --- | --- |
-| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException`; `Block` to `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` | `Entity` to `Enemy` to `BossEnemy` to `Mantis` (E-01, E-03); `Bomb` to three bombs (A-01 to A-03) |
-| Abstract class or interface | Abstract: `Entity`, `MenuState`, `Block`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, the factories | Abstract `Bomb`, `Enemy`, `BossEnemy`; interfaces `EnemyBehavior`, `AttackPattern` |
-| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command; `Tile.onExplosion` and `afterDestroyed` per tile and block | `Tile.onEnter` for `IceTile` (W-04); `DamageSource.bossDamage` and `breaksReinforced` per bomb (A-02); `AttackPattern.execute` per attack (E-04, E-05) |
+| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException`; `Block` to `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`; `Entity` to `Enemy` to `NormalEnemy` | `Enemy` to `BossEnemy` to `Mantis` (E-03); `NormalEnemy` to `Hatchling` (E-05); `Bomb` to three bombs (A-01 to A-03) |
+| Abstract class or interface | Abstract: `Entity`, `MenuState`, `Block`, `Enemy`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, `EnemyBehavior`, the factories | Abstract `Bomb`, `BossEnemy`; interface `AttackPattern` |
+| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command; `Tile.onExplosion` and `afterDestroyed` per tile and block; `EnemyBehavior.nextMove` per behavior (`PatrolBehavior`, `ChaseBehavior`) | `Tile.onEnter` for `IceTile` (W-04); `DamageSource.bossDamage` and `breaksReinforced` per bomb (A-02); `AttackPattern.execute` per attack (E-04, E-05) |
 | Generics | `Grid<T>`; `EventBus.subscribe(Class<E>, Listener<? super E>)` with `E extends GameEvent`; `Optional<PlayerAgent>` role queries | None |
 | Exceptions | `MapLoadException` (I/O, bad symbol), `InvalidMapException` (fails F00.3), `InvalidConfigException` (bad `config/game.properties`), all under `NangorBlastException` | Thrown by `TextMapLoader` and `MapRulesValidator` (W-01, W-02) |
-| Collections | `EnumMap<EntityKind, List<Entity>>` in `Game`; `ConcurrentLinkedQueue<InputEvent>`; `Map<InputEvent, Binding>` in `KeyBindings`; `ArrayDeque` and `HashSet<Position>` BFS in `Game.nearestFreeTile` | `Deque` for chain explosions (A-04); `List<AttackPattern>` in `BossEnemy` (E-03) |
+| Collections | `EnumMap<EntityKind, List<Entity>>` in `Game`; `ConcurrentLinkedQueue<InputEvent>`; `Map<InputEvent, Binding>` in `KeyBindings`; `ArrayDeque` and `HashSet<Position>` BFS in `Game.nearestFreeTile`; `List<Position>` patrol path in `PatrolBehavior`; `ArrayDeque` and `HashMap<Position, Direction>` BFS in `ChaseBehavior.firstStepTo`; `Set<Integer>` in `DefaultEnemyFactory` | `Deque` for chain explosions (A-04); `List<AttackPattern>` in `BossEnemy` (E-03) |
 | Concurrency | Named threads `input`, `game-loop`, `render`; `ConcurrentLinkedQueue`, `AtomicReference<GameSnapshot>`, `ScheduledExecutorService`, `CountDownLatch`, `volatile` stop flag (`GameLoop`, `Runner`) | None |
 
 ### Design patterns
@@ -136,12 +136,12 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 | --- | --- | --- | --- |
 | MVC | Overall structure; makes CLI and GUI swappable | Model `Game`; controller `GameSession` and `GameLoop`; views `CliView` and `GuiLauncher`, both reading `GameSnapshot` | None |
 | State | Screens and `GameState` transitions; boss attack cycle `IDLE`, `WARNING`, `ATTACKING`, `COOLDOWN` | `SessionState`, `MenuState`, `States` (`MainMenu`, `HowToPlay`, `Playing`, `Paused`, `GameOver`) | `BossEnemy` with `AttackPhase` (E-03) |
-| Strategy | Enemy movement and Mantis attacks | None | `EnemyBehavior` (`PatrolBehavior`, `ChaseBehavior`), `AttackPattern` (E-01 to E-05) |
-| Factory | Stream factories behind `core` interfaces; tiles from map symbols; bombs from the selected `BombType` | `PlayerFactory`, `EnemyFactory`, `MapLoader` wired in `Wiring` | `TileFactory` (W-01), `BombFactory` (A-01) |
+| Strategy | Enemy movement and Mantis attacks | `EnemyBehavior` with `PatrolBehavior` and `ChaseBehavior`, held by `NormalEnemy` | `AttackPattern` (E-03 to E-05) |
+| Factory | Stream factories behind `core` interfaces; tiles from map symbols; bombs from the selected `BombType` | `PlayerFactory`, `EnemyFactory`, `MapLoader` wired in `Wiring`; `DefaultEnemyFactory` builds the five Normal Enemies | `TileFactory` (W-01), `BombFactory` (A-01) |
 | Observer | `EventBus` decouples score, logging, and power-up drops from game logic | `EventBus`, `ScoreKeeper`, `EventLogger` | `PowerUpDropSystem` (W-05) |
 | Command | Each input becomes a `Command` carrying a player ID; enables remapping and two-player keymaps | `Command`, `Move`, `PlaceBomb`, `SelectBomb`, `Detonate`, `KeyBindings`, executed in `Game.execute` | None |
 
-On 22 Nov five patterns are in the code (MVC, State, Factory, Observer, Command); Strategy arrives with E-01. The reasons below are the B-05 write-up for the buklet; the final audit after I-02 checks them against the merged code.
+On 28 Nov all six patterns are in the code: MVC, State, Factory, Observer, and Command since 22 Nov, and Strategy since E-01 (25 Nov). The reasons below are the B-05 write-up for the buklet; the final audit after I-02 checks them against the merged code.
 
 | Pattern | Problem in this game | Why this pattern solves it |
 | --- | --- | --- |

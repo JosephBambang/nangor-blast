@@ -7,7 +7,7 @@ Local tracker. IDs, completion criteria, and dependencies come from `ARCHITECTUR
 - **Due:** the date the task's PR must be merged into `main`. In Phase 1 it is the first-PR tripwire; a task that misses it goes to the lead.
 - **Updating:** change your own rows in the same PR as the work. For `Blocked`, say what must happen first.
 
-Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams. Vinandiar's first PR (#8, W-03) is merged into `main`, and the lead completed W-03 the same day; Arthuro and Arion have no commits yet. On 25 Nov the lead moved every Phase 1 due date and I-01 to 28 Nov. Every PR targets `main`.
+Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's stream is Done; B-01 and B-05 wait only on the other streams. Merged into `main`: W-03 (PRs #8 and #9, 25 Nov), E-01 (PR #11, 26 Nov), E-02 (PR #12, 28 Nov). Arthuro has no commits yet, and W-01 has no PR. On 25 Nov the lead moved every Phase 1 due date and I-01 to 28 Nov. Every PR targets `main`.
 
 ## Progress
 
@@ -59,7 +59,7 @@ Last updated: 25 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | C-08 | Distinct bomb sprites: one `SpriteId` per `BombType` | Taufiq | F02.3 #10 | Must | C-06 | 27 Nov | Done | 22 Nov. `SpriteId.BOMB` replaced by `BOMB_NORMAL` (`o`), `BOMB_PUMPED` (`O`), `BOMB_REMOTE` (`@`), each with its own `DESIGN.md` color token; `PaletteTest` checks three distinct glyphs and colors that no other sprite uses; `CliRendererTest` renders the three on row 2; `CLASS-DIAGRAM.md` counts 23 values. For Arthuro: each `Bomb` subclass returns its own value from `sprite()`. |
 | A-02 | `PumpedBomb` and bomb selection | Arthuro | F02.2.2, F02.3.2, F02.3 #2, #4 | Must | A-01 | 27 Nov | Pending | None |
 | A-03 | `RemoteBomb` and detonate | Arthuro | F02.2.3, F02.3.3 | Must | A-01 | 27 Nov | Pending | None |
-| E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Done | 27 Nov. `ChaseBehaviorTest`: patrols while the player is 4 or more tiles away, switches to `CHASE` at 3 tiles and follows the shortest open path (goes around walls), ignores a player with no lives, and walks back to the nearest tile of its patrol path when the player leaves. `DefaultEnemyFactoryTest`: 3 patrol and 2 chase enemies (spawn indices 2 and 4, the two farthest from the player spawn, so no chaser starts in range). |
+| E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Done | 27 Nov. `ChaseBehaviorTest`: patrols while the player is 4 or more tiles away, switches to `CHASE` at 3 tiles and follows the shortest open path (goes around walls), ignores a player with no lives, and walks back to the nearest tile of its patrol path when the player leaves. `DefaultEnemyFactoryTest`: 3 patrol and 2 chase enemies (spawn indices 2 and 4, the two farthest from the player spawn, so no chaser starts in range). Merged 28 Nov with PR #12, one day after the due date, because E-01 was moved to 28 Nov (blocker #5). 28 Nov, lead review: F05.2 #1 to #5 each have a test; `./gradlew test` 128 tests, 0 failures; `enemy` imports only `core`; diagram 5 and `ARCHITECTURE.md` updated by the lead. |
 | W-02 | `MapRulesValidator` | Vinandiar | F00.3 | Must | W-01 | 28 Nov | Pending | Replace `StubMapValidator`. B-03 starts after this merges. |
 | W-04 | `IceTile` sliding | Vinandiar | F07.3.4, F01.2.1 | Must | W-03 | 28 Nov | Pending | PRD pending #3 has a proposed default (player only) awaiting Taufiq. |
 | E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Pending | PRD pending #10: Arion proposes the arena area by 27 Nov. |
@@ -78,7 +78,7 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 | B-02 | Bomb Kick (`Bomb.kick`) | Arthuro | B02 | Bonus | A-04 | 2 Dec | Pending | Starts when A-04 merges. |
 | B-03 | `MapEditor`, `MapWriter`: Map Maker with save and load | Vinandiar | B03 | Bonus | W-02 | 2 Dec | Pending | Starts when W-02 merges (28 Nov); largest bonus at 4 points. |
 | B-04 | Local multiplayer (co-op) | Arthuro | B04 | Bonus | P-02 | 2 Dec | Pending | Starts when P-02 merges. `Game` already holds `List<PlayerAgent>` and `config/game.properties` has the player 2 keymap. |
-| B-05 | Pattern audit and write-up | Taufiq | B05 | Bonus | I-02 | 2 Dec | In progress | 22 Nov: five patterns are in the code (MVC, State, Factory, Observer, Command); `ARCHITECTURE.md` has, for all six, the classes and the reason each one solves a problem in this game, ready for the buklet. Left: Strategy, `TileFactory`, `BombFactory`, and `PowerUpDropSystem` arrive with E-01, W-01, A-01, W-05; final audit (integration-check row 23) after I-02. |
+| B-05 | Pattern audit and write-up | Taufiq | B05 | Bonus | I-02 | 2 Dec | In progress | 22 Nov: five patterns are in the code (MVC, State, Factory, Observer, Command); `ARCHITECTURE.md` has, for all six, the classes and the reason each one solves a problem in this game, ready for the buklet. 28 Nov: Strategy is in the code (`EnemyBehavior`, E-01 and E-02). Left: `AttackPattern`, `TileFactory`, `BombFactory`, and `PowerUpDropSystem` arrive with E-03, W-01, A-01, W-05; final audit (integration-check row 23) after I-02. |
 
 ## Phase 4: Release (1 to 4 Dec)
 
@@ -87,16 +87,17 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 | M-07 | Asistensi 2; forms within 1 h | All | Asistensi | Must | I-02 | 3 Dec | Pending | Contact the assistant by 1 Dec; bring the open PRD pending decisions. |
 | I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 23) with bonuses on. |
 | M-08 | Buklet: A5, at most 15 pages, PDF in `doc/` | All; editor pending | Buklet | Must | I-02 | 3 Dec | Pending | Pending: the team picks an editor. Each member writes their stream's section. |
-| M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | In progress | 25 Nov: `doc/log/` has one file per member. Taufiq's and Vinandiar's files hold the work in the repository from 12 to 25 Nov, drafted by the lead from the commits and this tracker; each member confirms or rewrites their rows in their own words. Arthuro's and Arion's files hold Asistensi 1 and the class diagram. Everyone adds a row whenever they work. |
+| M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | In progress | 25 Nov: `doc/log/` has one file per member. Taufiq's and Vinandiar's files hold the work in the repository from 12 to 25 Nov, drafted by the lead from the commits and this tracker; each member confirms or rewrites their rows in their own words. Arthuro's and Arion's files hold Asistensi 1 and the class diagram. Everyone adds a row whenever they work. 28 Nov: Arion added the E-01 and E-02 rows. |
 | M-10 | Release `v1.0.0`, repository public, submit form | Taufiq | Milestone 2 | Must | I-03, M-08, M-09 | 4 Dec | Pending | Publish by midday 4 Dec; deadline 20.10. |
 
 ## Blockers and Open Questions
 
 | # | Item | Waiting on |
 | --- | --- | --- |
-| 1 | Arthuro and Arion have no commits on 25 Nov; Vinandiar has W-03 merged, and W-01 is not started | Their first PRs by 28 Nov, branched from `main`; otherwise the fallback rule applies |
+| 1 | On 28 Nov Arthuro has no commits (P-01, P-02, A-01, A-04 due today), and W-01 has no PR | PRs merged by the end of 28 Nov; otherwise the fallback rule applies at I-01 |
 | 2 | PRD pending decisions 1 to 7 and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
 | 3 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
 | 4 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |
-| 5 | A-02, A-03, and E-02 are due 27 Nov but depend on A-01 and E-01, which are now due 28 Nov; E-03 and W-02 are due on the same day as their dependency | Pending: Taufiq decides whether to move these Phase 2 dates |
-| 6 | Branches of merged PRs #3 to #8 are still on `origin`, against branch rule 4 | Taufiq deletes them |
+| 5 | A-02 and A-03 are due 27 Nov but depend on A-01, which is now due 28 Nov; W-02 is due on the same day as W-01 (E-02 merged 28 Nov, so it no longer applies) | Pending: Taufiq decides whether to move these Phase 2 dates |
+| 6 | Branches of merged PRs #9 to #12 are still on `origin`, and PRs #8 to #12 were merged with merge commits instead of squash, against branch rule 4 | Taufiq deletes the branches and picks "Squash and merge" from the next PR on |
+| 7 | PRD pending #10 (Mantis arena area) was due from Arion on 27 Nov and is still open | Arion, before E-03 |

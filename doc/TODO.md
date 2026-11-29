@@ -15,7 +15,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-| Enemies | Arion | 2 / 5 | None |
+| Enemies | Arion | 3 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
@@ -62,7 +62,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | E-02 | `ChaseBehavior`, `ChaseState` | Arion | F05.2 | Must | E-01 | 27 Nov | Done | 27 Nov. `ChaseBehaviorTest`: patrols while the player is 4 or more tiles away, switches to `CHASE` at 3 tiles and follows the shortest open path (goes around walls), ignores a player with no lives, and walks back to the nearest tile of its patrol path when the player leaves. `DefaultEnemyFactoryTest`: 3 patrol and 2 chase enemies (spawn indices 2 and 4, the two farthest from the player spawn, so no chaser starts in range). Merged 28 Nov with PR #12, one day after the due date, because E-01 was moved to 28 Nov (blocker #5). 28 Nov, lead review: F05.2 #1 to #5 each have a test; `./gradlew test` 128 tests, 0 failures; `enemy` imports only `core`; diagram 5 and `ARCHITECTURE.md` updated by the lead. |
 | W-02 | `MapRulesValidator` | Vinandiar | F00.3 | Must | W-01 | 28 Nov | Pending | Replace `StubMapValidator`. B-03 starts after this merges. |
 | W-04 | `IceTile` sliding | Vinandiar | F07.3.4, F01.2.1 | Must | W-03 | 28 Nov | Pending | PRD pending #3 has a proposed default (player only) awaiting Taufiq. |
-| E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Pending | PRD pending #10: Arion proposes the arena area by 27 Nov. |
+| E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Done | 29 Nov. `BossEnemyTest` with a fake attack: idle until a player enters the arena, then a random usable attack with no immediate repeat (repeats only when it is the only usable one); 1 s warning with `!` markers on the fixed target tiles; the player is hit once per activation; 5 s cooldown, vulnerable for the first 4 s only after attacks that allow it; damage only while vulnerable (Pumped Bomb 2); phase 2 at 4 health with one `BossPhaseChanged`; 500 points on defeat. Also `Arena` (proposed for PRD pending #10: columns 6 to 13, rows 6 to 9) and `AttackMarker`; `Wiring` now builds Mantis with `DefaultEnemyFactory`. |
 | W-05 | `PowerUp`, `PowerUpType`, `PowerUpDropSystem` | Vinandiar | F06 | Must | W-03 | 29 Nov | Pending | Decide PRD pending #5 by 26 Nov. |
 | E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Pending | None |
 | E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Pending | PRD pending #4 and #9 have proposed defaults awaiting Taufiq. |

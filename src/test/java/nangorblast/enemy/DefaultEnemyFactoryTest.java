@@ -80,4 +80,20 @@ class DefaultEnemyFactoryTest {
             assertTrue(patrol.path().size() >= 2, "enemy " + i + " has room to patrol");
         }
     }
+
+    @Test
+    void createsMantisInTheWhiteGlacierArena() {
+        MapData map = whiteGlacier();
+        Mantis boss = assertInstanceOf(Mantis.class, new DefaultEnemyFactory().createBoss(map.bossSpawn(), map));
+        assertEquals(map.bossSpawn(), boss.position());
+        assertEquals(DefaultEnemyFactory.WHITE_GLACIER_ARENA, boss.arena());
+        assertTrue(boss.arena().contains(map.bossSpawn()));
+    }
+
+    @Test
+    void usesASquareArenaWhenTheBossSpawnIsElsewhere() {
+        MapData map = whiteGlacier();
+        Arena arena = DefaultEnemyFactory.arenaFor(new Position(2, 2), map);
+        assertEquals(new Arena(0, 0, 5, 5), arena);
+    }
 }

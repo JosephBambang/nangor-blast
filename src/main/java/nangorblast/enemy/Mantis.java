@@ -5,8 +5,8 @@ import java.util.List;
 import nangorblast.core.Position;
 
 /**
- * The White Glacier boss (F05.3.5): 8 health, phase 2 at 4. Its attacks arrive with E-04
- * (Scythe Swipe, Jump Slam) and E-05 (Spiderling, Wall Crawl).
+ * The White Glacier boss (F05.3.5): 8 health, phase 2 at 4. Attacks: Scythe Swipe and Jump
+ * Slam (both leave it vulnerable). Spiderling and Wall Crawl arrive with E-05.
  */
 public class Mantis extends BossEnemy {
 
@@ -22,6 +22,6 @@ public class Mantis extends BossEnemy {
     }
 
     private static List<AttackPattern> defaultAttacks() {
-        return List.of();
+        return List.of(new ScytheSwipe(), new JumpSlam());
     }
 }

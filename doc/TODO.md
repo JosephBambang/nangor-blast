@@ -15,7 +15,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-| Enemies | Arion | 4 / 5 | None |
+| Enemies | Arion | 5 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
@@ -65,7 +65,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Done | 29 Nov. `BossEnemyTest` with a fake attack: idle until a player enters the arena, then a random usable attack with no immediate repeat (repeats only when it is the only usable one); 1 s warning with `!` markers on the fixed target tiles; the player is hit once per activation; 5 s cooldown, vulnerable for the first 4 s only after attacks that allow it; damage only while vulnerable (Pumped Bomb 2); phase 2 at 4 health with one `BossPhaseChanged`; 500 points on defeat. Also `Arena` (proposed for PRD pending #10: columns 6 to 13, rows 6 to 9) and `AttackMarker`; `Wiring` now builds Mantis with `DefaultEnemyFactory`. |
 | W-05 | `PowerUp`, `PowerUpType`, `PowerUpDropSystem` | Vinandiar | F06 | Must | W-03 | 29 Nov | Pending | Decide PRD pending #5 by 26 Nov. |
 | E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Done | 29 Nov. `MantisAttacksTest`: Scythe Swipe hits the 3 tiles in front (3 x 2 in phase 2), faces the player, stops at blocks, is used only when the player is in reach, and leaves Mantis vulnerable; Jump Slam targets the player's tile at warning start, hits 3 x 3 (5 x 5 in phase 2) without block tiles, lands inside the arena (next to the player if the tile is taken), is used only when the player is in the arena, and leaves Mantis vulnerable. |
-| E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Pending | PRD pending #4 and #9 have proposed defaults awaiting Taufiq. |
+| E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Done | 29 Nov. `MantisSummonAndCrawlTest`: Spiderling summons 3 Hatchlings (4 in phase 2) on free tiles next to Mantis and waits while 4 are alive; a Hatchling has 1 health, always chases, gives 0 points (proposed for PRD pending #9), and is not needed to win (PRD pending #4 default); Wall Crawl moves along a path inside the arena to a wall tile at least 3 tiles away, deals no contact damage while moving, and is followed by a Scythe Swipe in phase 2; a 60 s phase-2 fight on White Glacier keeps Mantis inside the arena. |
 | I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 18) on `main`. The lead takes over any Must task not Done. |
 
 ## Phase 3: Bonus (26 Nov to 2 Dec)

@@ -23,7 +23,12 @@ public class NormalEnemy extends Enemy {
     }
 
     public NormalEnemy(Position position, EnemyBehavior behavior, double speed) {
-        super(position, 1, speed, Rules.SCORE_NORMAL_ENEMY);
+        this(position, behavior, speed, Rules.SCORE_NORMAL_ENEMY);
+    }
+
+    /** For subclasses with their own score, such as {@link Hatchling}. */
+    protected NormalEnemy(Position position, EnemyBehavior behavior, double speed, int scoreValue) {
+        super(position, 1, speed, scoreValue);
         this.behavior = Objects.requireNonNull(behavior, "behavior");
     }
 

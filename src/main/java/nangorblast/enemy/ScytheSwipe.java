@@ -15,6 +15,11 @@ import nangorblast.core.Position;
  */
 public class ScytheSwipe implements AttackPattern {
 
+    /** Active time and reach in front of the boss (F05.3.5). */
+    public static final double DURATION_SECONDS = 1.0;
+    public static final int DEPTH = 1;
+    public static final int DEPTH_PHASE_TWO = 2;
+
     /** Only when the player stands where the swing would land. */
     @Override
     public boolean canUse(BossEnemy boss, GameWorld world) {
@@ -31,7 +36,7 @@ public class ScytheSwipe implements AttackPattern {
 
     /** The tiles hit when a boss at {@code from} faces {@code facing}. */
     static List<Position> area(Position from, Direction facing, int phase, GameWorld world) {
-        int depth = phase >= 2 ? 2 : 1;
+        int depth = phase >= 2 ? DEPTH_PHASE_TWO : DEPTH;
         Direction side = facing.isHorizontal() ? Direction.DOWN : Direction.RIGHT;
         List<Position> tiles = new ArrayList<>();
         for (int offset = -1; offset <= 1; offset++) {
@@ -48,7 +53,7 @@ public class ScytheSwipe implements AttackPattern {
 
     @Override
     public double duration(int phase) {
-        return 1.0;
+        return DURATION_SECONDS;
     }
 
     @Override

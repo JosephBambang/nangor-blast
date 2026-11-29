@@ -1,12 +1,12 @@
 # Class Diagram: Nangor Blast
 
-IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 28 Nov 2026
+IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 29 Nov 2026
 
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
 - Diagrams 2 and 3 are implemented and drawn from the code.
-- Diagrams 4 to 6 are planned: each class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
-- Diagram 5 is partly implemented: `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `ChaseBehavior`, `ChaseState`, and `DefaultEnemyFactory` are in the code since E-01 (25 Nov) and E-02 (27 Nov) and are drawn from it, without the `planned` stereotype.
+- Diagram 4 and part of diagram 6 are planned: each planned class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
+- Diagram 5 is implemented (E-01 to E-05, 25 to 29 Nov) and drawn from the code.
 - Diagram 6 is partly implemented: `FloorTile`, `ExitTile`, `Block`, and its three subclasses are in the code since W-03 (25 Nov) and are drawn from it, without the `planned` stereotype.
 
 ## Legend
@@ -656,7 +656,7 @@ classDiagram
 - Bomb Kick (B02) is `Bomb.kick(Direction)`: a kicked bomb moves each tick until blocked while its fuse keeps running.
 - Co-op (B04) reuses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` already holds `List<PlayerAgent>`.
 
-## 5. Enemies: Arion (partly implemented)
+## 5. Enemies: Arion (implemented)
 
 ```mermaid
 classDiagram
@@ -680,6 +680,7 @@ classDiagram
         #int scoreValue
         #Direction direction
         -double moveCooldown
+        -Set~Long~ damagedBy
         #tickCooldown(double dt)
         #canStep() boolean
         #tryStep(Direction, GameWorld) boolean
@@ -694,8 +695,8 @@ classDiagram
         +setBehavior(EnemyBehavior)
     }
     class Hatchling {
-        <<planned>>
-        always chases
+        +int SCORE_VALUE = 0$
+        +requiredForWin() boolean
     }
     class EnemyBehavior {
         <<interface>>
@@ -710,6 +711,8 @@ classDiagram
     }
     class ChaseBehavior {
         +int DETECTION_RANGE = 3$
+        +int UNLIMITED_RANGE$
+        -int detectionRange
         -ChaseState state
         -PatrolBehavior patrol
         ~firstStepTo(Enemy, GameWorld, Predicate~Position~)$ Optional~Direction~
@@ -722,8 +725,7 @@ classDiagram
     }
 
     class BossEnemy {
-        <<abstract · planned>>
-        maxHealth and direction from Enemy
+        <<abstract>>
         #int currentPhase
         #AttackPattern attackPattern
         #double attackCooldown
@@ -731,44 +733,69 @@ classDiagram
         #AttackPhase attackPhase
         #List~Position~ targetTiles
         #List~AttackPattern~ attacks
+        #Arena arena
+        -Deque~Position~ movePath
         #chooseAttack(GameWorld) AttackPattern
+        +moveTo(Position)
+        +moveAlong(List~Position~, double seconds)
+        +setContactDamage(boolean)
+        +nearestPlayer(GameWorld) Optional~PlayerAgent~
     }
     class AttackPhase {
-        <<enumeration · planned>>
+        <<enumeration>>
         IDLE
         WARNING
         ATTACKING
         COOLDOWN
     }
     class Mantis {
-        <<planned>>
-        maxHealth 8, phase 2 at 4
+        +int MAX_HEALTH = 8$
     }
     class AttackPattern {
-        <<interface · planned>>
+        <<interface>>
         +canUse(BossEnemy, GameWorld) boolean
+        +aim(BossEnemy, GameWorld)
         +targetTiles(BossEnemy, GameWorld) List~Position~
         +duration(int phase) double
         +makesVulnerable() boolean
         +execute(BossEnemy, GameWorld)
+        +followUp(BossEnemy, GameWorld) Optional~AttackPattern~
     }
     class ScytheSwipe {
-        <<planned>>
-        vulnerable after
+        +int DEPTH = 1$
+        +int DEPTH_PHASE_TWO = 2$
     }
     class JumpSlam {
-        <<planned>>
-        vulnerable after
+        +int RADIUS = 1$
+        +int RADIUS_PHASE_TWO = 2$
+        -Position target
     }
     class Spiderling {
-        <<planned>>
-        summons 3 or 4 Hatchlings
+        +int SUMMONS = 3$
+        +int SUMMONS_PHASE_TWO = 4$
+        +int MAX_ALIVE = 4$
+        -List~Hatchling~ summoned
     }
     class WallCrawl {
-        <<planned>>
+        +int MIN_DISTANCE = 3$
+        -ScytheSwipe followUp
+        -List~Position~ path
+    }
+    class Arena {
+        <<record>>
+        +int minX
+        +int minY
+        +int maxX
+        +int maxY
+        +around(Position, int, int, int)$ Arena
+        +contains(Position) boolean
+    }
+    class AttackMarker {
+        -SpriteId sprite
     }
     class DefaultEnemyFactory {
-        +Set~Integer~ CHASE_INDICES = 2, 4$
+        +Set~Integer~ CHASE_INDICES$
+        +Arena WHITE_GLACIER_ARENA$
         +createNormalEnemy(int, Position, MapData) Entity
         +createBoss(Position, MapData) Entity
     }
@@ -790,7 +817,11 @@ classDiagram
     AttackPattern <|.. JumpSlam
     AttackPattern <|.. Spiderling
     AttackPattern <|.. WallCrawl
-    Spiderling ..> Hatchling : spawns
+    Spiderling o-- "0..*" Hatchling : summons
+    WallCrawl --> ScytheSwipe : phase 2 follow-up
+    BossEnemy o-- "1" Arena
+    Entity <|-- AttackMarker
+    BossEnemy o-- "0..*" AttackMarker
     EnemyFactory <|.. DefaultEnemyFactory
     DefaultEnemyFactory ..> NormalEnemy : creates 5, 3 patrol and 2 chase
     DefaultEnemyFactory ..> Mantis : creates 1

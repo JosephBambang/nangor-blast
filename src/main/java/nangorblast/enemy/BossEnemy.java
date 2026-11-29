@@ -98,7 +98,7 @@ public abstract class BossEnemy extends Enemy {
                 }
             }
             case ATTACKING -> {
-                advanceMovement(dt);
+                advanceMovement(dt, world);
                 hitPlayersInArea(world);
                 phaseTimer -= dt;
                 if (phaseTimer <= EPSILON) {
@@ -183,9 +183,8 @@ public abstract class BossEnemy extends Enemy {
 
     private void finishAttack(GameWorld world) {
         clearMarkers();
-        if (!movePath.isEmpty()) {
-            position = movePath.peekLast();
-            movePath.clear();
+        while (!movePath.isEmpty()) {
+            stepAlongPath(world);
         }
         contactDamage = true;
         lastAttack = attackPattern;
@@ -236,7 +235,8 @@ public abstract class BossEnemy extends Enemy {
 
     /**
      * Walks the boss along {@code path} (adjacent tiles, not including its own tile), spread
-     * evenly over the attack's duration. The boss ends on the last tile.
+     * evenly over the attack's duration. The boss ends on the last tile, or before the first
+     * tile that something else blocked after the path was chosen.
      */
     public void moveAlong(List<Position> path, double seconds) {
         movePath.clear();
@@ -245,14 +245,23 @@ public abstract class BossEnemy extends Enemy {
         moveTimer = 0;
     }
 
-    private void advanceMovement(double dt) {
+    private void advanceMovement(double dt, GameWorld world) {
         if (movePath.isEmpty()) {
             return;
         }
         moveTimer += dt;
         while (!movePath.isEmpty() && moveTimer >= moveStepSeconds - EPSILON) {
             moveTimer -= moveStepSeconds;
-            position = movePath.poll();
+            stepAlongPath(world);
+        }
+    }
+
+    private void stepAlongPath(GameWorld world) {
+        Position next = movePath.poll();
+        if (world.isBlocked(next, this)) {
+            movePath.clear(); // an enemy or a bomb got in the way
+        } else {
+            position = next;
         }
     }
 

@@ -1,9 +1,9 @@
 package nangorblast.enemy;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import nangorblast.core.EntityKind;
 import nangorblast.core.GameWorld;
 import nangorblast.core.Position;
 
@@ -17,10 +17,15 @@ public class Spiderling implements AttackPattern {
     public static final int SUMMONS_PHASE_TWO = 4;
     /** Spiderling is not picked while this many Hatchlings are alive, so they cannot pile up. */
     public static final int MAX_ALIVE = 4;
+    /** Active time (F05.3.5). */
+    public static final double DURATION_SECONDS = 1.0;
+
+    private final List<Hatchling> summoned = new ArrayList<>();
 
     @Override
     public boolean canUse(BossEnemy boss, GameWorld world) {
-        return aliveHatchlings(world) < MAX_ALIVE;
+        summoned.removeIf(h -> !h.isActive());
+        return summoned.size() < MAX_ALIVE;
     }
 
     @Override
@@ -37,21 +42,19 @@ public class Spiderling implements AttackPattern {
             if (free.isEmpty()) {
                 return; // no room left near the boss
             }
-            world.spawn(new Hatchling(free.get()));
+            Hatchling hatchling = new Hatchling(free.get());
+            summoned.add(hatchling);
+            world.spawn(hatchling);
         }
     }
 
     @Override
     public double duration(int phase) {
-        return 1.0;
+        return DURATION_SECONDS;
     }
 
     @Override
     public boolean makesVulnerable() {
         return false;
-    }
-
-    static long aliveHatchlings(GameWorld world) {
-        return world.entities(EntityKind.ENEMY).stream().filter(e -> e instanceof Hatchling).count();
     }
 }

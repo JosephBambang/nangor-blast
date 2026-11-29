@@ -259,6 +259,20 @@ class BossEnemyTest {
     }
 
     @Test
+    void oneExplosionDamagesTheBossOnce() {
+        FakeWorld world = FakeWorld.of(MAP);
+        Mantis boss = mantis(world);
+
+        boss.onHit(DamageSource.of(DamageKind.EXPLOSION, 1), world); // no damage yet, so it does not count
+        boss.vulnerable = true;
+        for (int tick = 0; tick < 15; tick++) { // 0.5 s at 30 ticks/s, two overlapping explosions
+            boss.onHit(DamageSource.of(DamageKind.EXPLOSION, 1), world);
+            boss.onHit(DamageSource.of(DamageKind.EXPLOSION, 2), world);
+        }
+        assertEquals(6, boss.health());
+    }
+
+    @Test
     void entersPhaseTwoAtHalfHealthOnce() {
         FakeWorld world = FakeWorld.of(MAP);
         Mantis boss = mantis(world);

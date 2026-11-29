@@ -177,6 +177,23 @@ class MantisSummonAndCrawlTest {
     }
 
     @Test
+    void crawlStopsBeforeAnEnemyThatStepsIntoThePath() {
+        FakeWorld world = FakeWorld.of("#######", "#.....#", "#######");
+        world.addPlayer(new TestPlayer(new Position(1, 1)));
+        Mantis boss = new Mantis(new Position(1, 1), new Arena(1, 1, 5, 1), List.of(new WallCrawl(new ScytheSwipe())));
+        world.spawn(boss);
+
+        world.tick(0.1);
+        run(world, BossEnemy.FIRST_ATTACK_DELAY);
+        assertEquals(AttackPhase.WARNING, boss.attackPhase());
+        world.spawn(new NormalEnemy(new Position(3, 1), new PatrolBehavior(List.of(new Position(3, 1)))));
+        run(world, BossEnemy.WARNING_SECONDS + 1.0);
+
+        assertEquals(AttackPhase.COOLDOWN, boss.attackPhase());
+        assertEquals(new Position(2, 1), boss.position());
+    }
+
+    @Test
     void crawlIsFollowedByAScytheSwipeInPhaseTwo() {
         FakeWorld world = FakeWorld.of(ROOM);
         world.addPlayer(new TestPlayer(new Position(1, 1)));

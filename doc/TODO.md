@@ -15,7 +15,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | --- | --- | --- | --- |
 | Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
-| Enemies | Arion | 3 / 5 | None |
+| Enemies | Arion | 4 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
 | Documents, milestones, integration | Team | 8 / 15 | None |
 
@@ -64,7 +64,7 @@ Last updated: 28 Nov 2026. Milestone 1 submitted; every Must task of the lead's 
 | W-04 | `IceTile` sliding | Vinandiar | F07.3.4, F01.2.1 | Must | W-03 | 28 Nov | Pending | PRD pending #3 has a proposed default (player only) awaiting Taufiq. |
 | E-03 | `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis` | Arion | F05.3.1 | Must | E-01 | 28 Nov | Done | 29 Nov. `BossEnemyTest` with a fake attack: idle until a player enters the arena, then a random usable attack with no immediate repeat (repeats only when it is the only usable one); 1 s warning with `!` markers on the fixed target tiles; the player is hit once per activation; 5 s cooldown, vulnerable for the first 4 s only after attacks that allow it; damage only while vulnerable (Pumped Bomb 2); phase 2 at 4 health with one `BossPhaseChanged`; 500 points on defeat. Also `Arena` (proposed for PRD pending #10: columns 6 to 13, rows 6 to 9) and `AttackMarker`; `Wiring` now builds Mantis with `DefaultEnemyFactory`. |
 | W-05 | `PowerUp`, `PowerUpType`, `PowerUpDropSystem` | Vinandiar | F06 | Must | W-03 | 29 Nov | Pending | Decide PRD pending #5 by 26 Nov. |
-| E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Pending | None |
+| E-04 | `ScytheSwipe`, `JumpSlam` | Arion | F05.3.5 | Must | E-03 | 29 Nov | Done | 29 Nov. `MantisAttacksTest`: Scythe Swipe hits the 3 tiles in front (3 x 2 in phase 2), faces the player, stops at blocks, is used only when the player is in reach, and leaves Mantis vulnerable; Jump Slam targets the player's tile at warning start, hits 3 x 3 (5 x 5 in phase 2) without block tiles, lands inside the arena (next to the player if the tile is taken), is used only when the player is in the arena, and leaves Mantis vulnerable. |
 | E-05 | `Spiderling` (spawns `Hatchling`), `WallCrawl` | Arion | F05.3.5 | Must | E-03 | 30 Nov | Pending | PRD pending #4 and #9 have proposed defaults awaiting Taufiq. |
 | I-02 | Integration checkpoint 2: feature freeze, US-01 to US-09 pass | Taufiq and all | F00 to F09 | Must | all Must tasks | 30 Nov | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 18) on `main`. The lead takes over any Must task not Done. |
 

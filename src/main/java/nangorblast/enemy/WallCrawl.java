@@ -25,6 +25,8 @@ import nangorblast.core.Position;
  */
 public class WallCrawl implements AttackPattern {
 
+    /** Active time (F05.3.5). */
+    public static final double DURATION_SECONDS = 1.0;
     public static final int MIN_DISTANCE = 3;
 
     private final ScytheSwipe followUp;
@@ -76,7 +78,7 @@ public class WallCrawl implements AttackPattern {
 
     @Override
     public double duration(int phase) {
-        return 1.0;
+        return DURATION_SECONDS;
     }
 
     @Override

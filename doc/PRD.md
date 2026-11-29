@@ -156,8 +156,8 @@ As a player, I want to pause and restart so that I control the session.
 | 5 | How is the guaranteed Remote Detonator placed: a fixed tile or a forced drop? | Vinandiar | 26 Nov |
 | 6 | Is the Reinforced Block required on a map that does not contain one? It is built anyway for the Map Maker. | Asistensi 2 | 3 Dec |
 | 7 | Base speeds for player, enemies, and Mantis; final key bindings | Team | 28 Nov (with P-01) |
-| 9 | Do Hatchlings give 100 points each? Mantis can summon them repeatedly, so the score could be farmed. The engine awards each enemy's own `scoreValue`, so the enemy stream decides. | Asistensi 2; Arion proposes a value by 27 Nov | 3 Dec |
-| 10 | What is Mantis's "batas area pertarungan" (F05.3.1 rule 6) and the "dinding arena" path for Wall Crawl? The map marks only the boss spawn `B`. | Asistensi 2; Arion proposes an area by 27 Nov | 3 Dec |
+| 9 | Do Hatchlings give 100 points each? Mantis can summon them repeatedly, so the score could be farmed. The engine awards each enemy's own `scoreValue`, so the enemy stream decides. | Asistensi 2. Arion proposed 0 points on 29 Nov and the code uses it, awaiting Taufiq's confirmation. F05.3.5 calls a Hatchling a Normal Enemy and F08.1 gives a Normal Enemy 100 points, so a literal reading gives 100 | 3 Dec |
+| 10 | What is Mantis's "batas area pertarungan" (F05.3.1 rule 6) and the "dinding arena" path for Wall Crawl? The map marks only the boss spawn `B`. | Asistensi 2. Arion proposed columns 6 to 13 and rows 6 to 9 on 29 Nov and the code uses it, awaiting Taufiq's confirmation. The code also starts the fight when a player enters that area, and Wall Crawl takes the shortest path to a tile next to a wall or the area edge | 3 Dec |
 | 11 | On Windows cmd and PowerShell, Lanterna opens its own terminal-emulator window instead of using the console (Linux and macOS use the real terminal). Does this count as a CLI game? | Asistensi 2 | 3 Dec |
 
 Pending: Taufiq records any answers given at Asistensi 1 and closes the matching rows.

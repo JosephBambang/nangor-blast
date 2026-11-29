@@ -1,6 +1,8 @@
 package nangorblast.enemy;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +35,9 @@ public abstract class Enemy extends Entity implements Hostile {
 
     /** Seconds left before the enemy may take its next step. */
     private double moveCooldown;
+
+    /** Activations that already damaged this enemy; each one counts once ({@link DamageSource#activationId()}). */
+    private final Set<Long> damagedBy = new HashSet<>();
 
     protected Enemy(Position position, int maxHealth, double speed, int scoreValue) {
         super(position);
@@ -84,6 +89,9 @@ public abstract class Enemy extends Entity implements Hostile {
     public void onHit(DamageSource source, GameWorld world) {
         if (!isActive() || source.kind() != DamageKind.EXPLOSION || !isVulnerable()) {
             return;
+        }
+        if (!damagedBy.add(source.activationId())) {
+            return; // an explosion hits its tiles on every tick but damages a target once
         }
         health = Math.max(0, health - damageFrom(source));
         if (health == 0) {

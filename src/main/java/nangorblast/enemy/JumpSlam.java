@@ -14,6 +14,11 @@ import nangorblast.core.Position;
  */
 public class JumpSlam implements AttackPattern {
 
+    /** Active time, and the radius of the 3 x 3 and 5 x 5 areas (F05.3.5). */
+    public static final double DURATION_SECONDS = 1.0;
+    public static final int RADIUS = 1;
+    public static final int RADIUS_PHASE_TWO = 2;
+
     private Position target;
 
     /** Only when a player stands inside the arena. */
@@ -30,7 +35,7 @@ public class JumpSlam implements AttackPattern {
 
     @Override
     public List<Position> targetTiles(BossEnemy boss, GameWorld world) {
-        int radius = boss.phase() >= 2 ? 2 : 1;
+        int radius = boss.phase() >= 2 ? RADIUS_PHASE_TWO : RADIUS;
         List<Position> tiles = new ArrayList<>();
         for (int dy = -radius; dy <= radius; dy++) {
             for (int dx = -radius; dx <= radius; dx++) {
@@ -53,7 +58,7 @@ public class JumpSlam implements AttackPattern {
 
     @Override
     public double duration(int phase) {
-        return 1.0;
+        return DURATION_SECONDS;
     }
 
     @Override

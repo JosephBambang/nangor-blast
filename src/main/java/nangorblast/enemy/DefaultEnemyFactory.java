@@ -10,7 +10,8 @@ import nangorblast.core.Position;
 /**
  * Creates the enemies of a map (Factory pattern). Every Normal Enemy has a patrol path: the
  * longest straight line through its spawn point. Three of the five only patrol; the two in
- * {@link #CHASE_INDICES} also chase (F05.2, group decision: 3 patrol and 2 chase). E-03 adds Mantis.
+ * {@link #CHASE_INDICES} also chase (F05.2, group decision: 3 patrol and 2 chase). The boss is
+ * a {@link Mantis} that fights inside {@link #WHITE_GLACIER_ARENA}.
  */
 public class DefaultEnemyFactory implements EnemyFactory {
 
@@ -19,6 +20,15 @@ public class DefaultEnemyFactory implements EnemyFactory {
      * spawns farthest from the player, so no enemy starts within its detection range.
      */
     public static final Set<Integer> CHASE_INDICES = Set.of(2, 4);
+
+    /**
+     * Mantis's arena on White Glacier (PRD pending #10): columns 6 to 13 and rows 6 to 9 of the
+     * F07.3.4 layout (1-based), the bottom-right room around the boss spawn {@code B}.
+     */
+    public static final Arena WHITE_GLACIER_ARENA = new Arena(5, 5, 12, 8);
+
+    /** Radius of the square arena used when the boss spawn is not inside {@link #WHITE_GLACIER_ARENA}. */
+    public static final int FALLBACK_ARENA_RADIUS = 3;
 
     @Override
     public Entity createNormalEnemy(int index, Position spawn, MapData map) {
@@ -29,6 +39,15 @@ public class DefaultEnemyFactory implements EnemyFactory {
 
     @Override
     public Entity createBoss(Position spawn, MapData map) {
-        throw new UnsupportedOperationException("Mantis arrives with E-03");
+        return new Mantis(spawn, arenaFor(spawn, map));
+    }
+
+    /** {@link #WHITE_GLACIER_ARENA} if it holds the boss spawn, otherwise a square around the spawn. */
+    static Arena arenaFor(Position bossSpawn, MapData map) {
+        if (WHITE_GLACIER_ARENA.contains(bossSpawn)
+                && WHITE_GLACIER_ARENA.maxX() < map.tiles().width() && WHITE_GLACIER_ARENA.maxY() < map.tiles().height()) {
+            return WHITE_GLACIER_ARENA;
+        }
+        return Arena.around(bossSpawn, FALLBACK_ARENA_RADIUS, map.tiles().width(), map.tiles().height());
     }
 }

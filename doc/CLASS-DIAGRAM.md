@@ -555,9 +555,12 @@ classDiagram
         +draw(GraphicsContext, GameSnapshot, double now)
     }
     class TilePainter {
-        +paint(GraphicsContext, SpriteId, int col, int row, double x, double y, double clock)
+        +ground(GraphicsContext, SpriteId, int col, int row, double clock)
+        +blockShadow(GraphicsContext, int col, int row, boolean rightEdge)
+        +block(GraphicsContext, SpriteId, int col, int row)
     }
     class EntityPainter {
+        +paintGround(GraphicsContext, SpriteId, double x, double y, Pose)
         +paint(GraphicsContext, SpriteId, double x, double y, Pose)
     }
     class HudPainter {
@@ -570,7 +573,23 @@ classDiagram
         +update(GameSnapshot, double now)
         +x(EntityView) double
         +y(EntityView) double
+        +height(EntityView) double
     }
+    class Projection {
+        +double TILE = 48$
+        +double DEPTH = 44$
+        +double BLOCK = 18$
+        +x(double col)$ double
+        +y(double row)$ double
+        +depthRow(double row)$ int
+    }
+    class ImageCache {
+        -Map~Key, Image~ images
+        +draw(GraphicsContext, String, int, double, double, double, double, Consumer)
+    }
+    TilePainter o-- "1" ImageCache
+    TilePainter ..> Projection
+    GuiRenderer ..> Projection
     GuiRenderer o-- "1" TilePainter
     GuiRenderer o-- "1" EntityPainter
     GuiRenderer o-- "1" HudPainter

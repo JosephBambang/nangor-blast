@@ -12,7 +12,7 @@ Technical plan derived from `PRD.md`. Every stream is implemented; on 1 Dec the 
 | Terminal I/O | Lanterna 3.1.5 | Done. Lanterna has no native Windows console backend: on Windows it opens its own terminal-emulator window; on Linux and macOS it uses the real terminal |
 | GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Runs on the lead's laptop (22 Nov); `GuiRendererTest` draws every screen off-screen. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9; the launcher and the test JVM both pass `--enable-native-access=ALL-UNNAMED` |
 | Logging | SLF4J 2.0.17 and Logback 1.5.38, file appender only (`logs/nangor-blast.log`) | Done |
-| Tests | JUnit 6.0.3 (Jupiter API) | Done; 320 tests pass on 1 Dec |
+| Tests | JUnit 6.0.3 (Jupiter API) | Done; 330 tests pass on 1 Dec |
 | Hosting | GitHub `JosephBambang/nangor-blast` | Exists; must be public by 4 Dec |
 
 No other dependency is added without the lead's approval.
@@ -69,7 +69,7 @@ Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/t
 | `input` | Taufiq | `KeyBindings`, `Commands` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`), `Action`. |
 | `view` | Taufiq | `Palette` (glyphs and colors from `DESIGN.md`) and `HudText`, shared by both views. |
 | `view.cli` | Taufiq | `CliView`, `CliRenderer`: map, HUD, menu, how-to-play, pause, and end screens. |
-| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`, `TilePainter`, `EntityPainter`, `HudPainter`, `Animator`, `HeldKeys`. |
+| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`, `TilePainter`, `EntityPainter`, `HudPainter`, `Animator`, `Projection`, `ImageCache`, `HeldKeys`. |
 | `player` | Arthuro; written by Taufiq | `Player`, `DefaultPlayerFactory` (P-01, P-02). |
 | `bomb` | Arthuro; written by Taufiq | `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory` (A-01 to A-03); `Explosion`, `BlastMarker` (A-04); Bomb Kick is `Bomb.kick(Direction)` (B-02). |
 | `enemy` | Arion | `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `DefaultEnemyFactory` (E-01); `ChaseBehavior`, `ChaseState` (E-02); `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis`, `Arena`, `AttackMarker` (E-03); `ScytheSwipe`, `JumpSlam` (E-04); `Spiderling`, `Hatchling`, `WallCrawl` (E-05). |

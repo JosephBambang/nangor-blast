@@ -171,3 +171,4 @@ Pending: Taufiq records any answers given at Asistensi 1 and closes the matching
 | 1 Dec 2026 | Decision 5 resolved by Taufiq: in every game one random reachable Destructible Block hides a Remote Detonator; every other block drops with the 30% chance of F06.3 #7. A map without a reachable Destructible Block needs a placed `r`. |
 | 1 Dec 2026 | Main menu: Map Maker (B03) is option 3 and Exit is option 4. |
 | 1 Dec 2026 | The GUI draws shapes with smooth movement in place of the CLI glyphs (B01). Taufiq approved the added snapshot data in `core`. |
+| 1 Dec 2026 | The GUI is drawn in 2.5D: raised blocks, depth order, shadows, reflections (B01). |

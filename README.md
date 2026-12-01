@@ -24,7 +24,7 @@ Status on 1 Dec 2026: every mandatory feature and bonus is in the code with unit
 | F07 White Glacier map with Ice Tiles | Done; the layout is exactly the one in the spec |
 | F08 Score | Done |
 | F09 Menu, game states, pause | Done |
-| B01 GUI (JavaFX) | Done; runs with `make run-gui`, every screen is checked by `GuiRendererTest` |
+| B01 GUI (JavaFX) | Done; runs with `make run-gui`, with drawn characters and smooth movement; every screen is checked by `GuiRendererTest` |
 | B02 Bomb Kick | Done; walking into a bomb kicks it |
 | B03 Map Maker | Done; main menu option 3, three save slots in `config/custom-1.map` to `custom-3.map` |
 | B04 Local Multiplayer | Done; set `players=2` in `config/game.properties` |

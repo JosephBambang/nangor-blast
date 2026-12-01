@@ -20,6 +20,7 @@ colors:
   explosion: "#FF9F1C"
   warning: "#FFE600"
   powerup: "#4ADE80"
+  skin: "#F2C9A0"
   hud-text: "#E6EDF3"
   hud-muted: "#8B98A9"
   danger: "#FF4D4D"
@@ -139,7 +140,7 @@ components:
 
 ## Overview
 
-A cold, dark arena where anything dangerous is warm and bright. The background and floor recede; ice is the only cool highlight; enemies, explosions, and warnings use red, orange, and yellow so a threat reads at a glance. The CLI is the reference view: every object is one glyph in one color. The GUI draws the same objects in the same colors on a square grid.
+A cold, dark arena where anything dangerous is warm and bright. The background and floor recede; ice is the only cool highlight; enemies, explosions, and warnings use red, orange, and yellow so a threat reads at a glance. The CLI is the reference view: every object is one glyph in one color. The GUI draws the same objects in the same colors on a square grid, as shapes in place of the glyphs.
 
 Glyphs follow the spec legend (F07.2). The spec defines no glyph for these, so the group added them: `o`, `O`, and `@` for the Normal, Pumped, and Remote bombs, `Q` for the second player, and the inverted `B` for a vulnerable boss. Spec F02.3 #10 requires each bomb type to look different, so each bomb has its own glyph and its own color (C-08).
 
@@ -185,11 +186,23 @@ Monospace everywhere so the grid stays aligned. `tile` is bold so entities stand
 
 ## Elevation & Depth
 
-Flat. Depth is expressed only by draw order. The GUI may add a subtle shadow under moving entities; no other shadows.
+The CLI is flat; depth is expressed only by draw order. The GUI adds a soft shadow under every entity and crate, and gradients between lighter and darker shades of the object's own token.
 
 ## Shapes
 
-Tiles are square with `{rounded.none}`. In the GUI, bombs and power-ups may use `{rounded.sm}` or circles to separate them from blocks.
+Tiles are square with `{rounded.none}`. In the GUI every object has its own drawn shape:
+
+| Object | Shape |
+| --- | --- |
+| Floor, wall, Destructible, Reinforced, Ice, exit | Snowy ground, stone bricks, wooden crate, riveted plate, glossy ice, doorway with an arrow |
+| Player | Polar explorer with a trapper hat, goggles, and a backpack; the parka has the player's color, the scarf is green for player 1 and red for player 2; `{colors.skin}` is used only here |
+| Normal Enemy, Hatchling | Frost beetle seen from above, turned to its direction |
+| Mantis | Triangular head, two scythes, long body |
+| Normal, Pumped, Remote Bomb | Round with a fuse; larger with studs; square box with an antenna and a blinking light (F02.3 #10) |
+| Power-ups | A green card with a bomb, flame, lightning bolt, antenna, or heart |
+| Explosion, warning | A fireball that fills the tile; a dashed frame with an exclamation mark |
+
+The shapes are original drawings in code (`TilePainter`, `EntityPainter`); the game has no image files.
 
 ## Components
 
@@ -197,14 +210,15 @@ Tiles are square with `{rounded.none}`. In the GUI, bombs and power-ups may use 
 - **Entities**: `entity-player-invulnerable` (and `entity-player-two-invulnerable`) replaces the player component for the 1.5 s after respawn. `entity-boss-vulnerable` replaces `entity-boss` during the 4 s damage window so the player knows when to attack.
 - **Bombs**: a placed bomb uses `entity-bomb-normal`, `entity-bomb-pumped`, or `entity-bomb-remote` for its `BombType` and keeps it until it explodes; changing the selection does not change it (F02.3 #4, #10).
 - **Effects**: `effect-warning` marks every tile of an upcoming boss attack for 1 s, then becomes `effect-explosion` colored tiles for the attack duration.
-- **HUD**: `hud-timer-low` applies below 30 s.
+- **Motion (GUI)**: an entity glides to the next tile in at most 0.25 s (Mantis 0.12 s); respawns and jumps are immediate. The rules use the tile in the snapshot, so a glide is drawing only. Pausing freezes every animation.
+- **HUD**: `hud-timer-low` applies below 30 s. The GUI shows lives as hearts, and the timer and Mantis's health as bars with the number next to them.
 - **Map Maker**: `editor-cursor` inverts the highlighted cell in the CLI and frames it in the GUI. The four lines above the map show the brush, the slot, and the keys in place of the HUD; the CLI shows messages below the panel because they can be longer than it.
 - **Menu**: exactly one `menu-item-selected` at a time.
 - **Messages**: `message-error` for invalid input and invalid map errors.
 
 ## Do's and Don'ts
 
-- **Do** take every glyph and color from this file, in both views.
+- **Do** take every color from this file in both views, every glyph in the CLI, and every shape in the GUI.
 - **Do** keep the game readable without color: every state change also changes a glyph or inverts the cell.
 - **Do** add a token here first when a new object needs a glyph or color.
 - **Do** change this file, `nangorblast.view.Palette`, and both views in the same change whenever a glyph or color changes.

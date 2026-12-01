@@ -12,7 +12,7 @@ Technical plan derived from `PRD.md`. Every stream is implemented; on 1 Dec the 
 | Terminal I/O | Lanterna 3.1.5 | Done. Lanterna has no native Windows console backend: on Windows it opens its own terminal-emulator window; on Linux and macOS it uses the real terminal |
 | GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Runs on the lead's laptop (22 Nov); `GuiRendererTest` draws every screen off-screen. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9; the launcher and the test JVM both pass `--enable-native-access=ALL-UNNAMED` |
 | Logging | SLF4J 2.0.17 and Logback 1.5.38, file appender only (`logs/nangor-blast.log`) | Done |
-| Tests | JUnit 6.0.3 (Jupiter API) | Done; 306 tests pass on 1 Dec |
+| Tests | JUnit 6.0.3 (Jupiter API) | Done; 320 tests pass on 1 Dec |
 | Hosting | GitHub `JosephBambang/nangor-blast` | Exists; must be public by 4 Dec |
 
 No other dependency is added without the lead's approval.
@@ -69,7 +69,7 @@ Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/t
 | `input` | Taufiq | `KeyBindings`, `Commands` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`), `Action`. |
 | `view` | Taufiq | `Palette` (glyphs and colors from `DESIGN.md`) and `HudText`, shared by both views. |
 | `view.cli` | Taufiq | `CliView`, `CliRenderer`: map, HUD, menu, how-to-play, pause, and end screens. |
-| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`, `HeldKeys`. |
+| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`, `TilePainter`, `EntityPainter`, `HudPainter`, `Animator`, `HeldKeys`. |
 | `player` | Arthuro; written by Taufiq | `Player`, `DefaultPlayerFactory` (P-01, P-02). |
 | `bomb` | Arthuro; written by Taufiq | `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory` (A-01 to A-03); `Explosion`, `BlastMarker` (A-04); Bomb Kick is `Bomb.kick(Direction)` (B-02). |
 | `enemy` | Arion | `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `DefaultEnemyFactory` (E-01); `ChaseBehavior`, `ChaseState` (E-02); `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis`, `Arena`, `AttackMarker` (E-03); `ScytheSwipe`, `JumpSlam` (E-04); `Spiderling`, `Hatchling`, `WallCrawl` (E-05). |
@@ -92,6 +92,7 @@ A stream imports `nangorblast.core` and its own packages, nothing else. Two stre
 - `PAUSED` stops the tick's time advance. Fuses, cooldowns, and the timer all run on tick delta time, so they freeze together.
 - At most 32 keys are handled per tick, so an input flood delays keys but never stalls the simulation.
 - Chain explosions are resolved with a work queue inside one tick (`Bomb.detonateAll`, A-04). An exploded bomb is inactive and skipped, so the chain has at most one explosion per bomb. All areas are measured before any block breaks.
+- `GameSnapshot` holds the top sprite per cell for the CLI, and the ground and the entities with number, direction, and speed for the GUI. The GUI draws on every frame, and `Animator` moves entities smoothly between two snapshots with its own clock, so the model has no animation state.
 - Tick rate and render rate come from `config/game.properties` (30 ticks/s, 20 frames/s).
 - In the GUI, the JavaFX application thread does the `input` and `render` jobs; `game-loop` is unchanged. `HeldKeys` sends every held movement key on each frame, so two players can move at once (B04). A terminal reports only the last held key, so co-op is best played with `make run-gui`.
 - Pending: Asistensi 2 confirms that this model meets the course's concurrency requirement (PRD pending #2).

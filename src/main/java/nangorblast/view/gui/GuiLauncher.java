@@ -33,6 +33,8 @@ public final class GuiLauncher {
 
     private static final Logger LOG = LoggerFactory.getLogger(GuiLauncher.class);
 
+    private static final double NANOS_PER_SECOND = 1e9;
+
     /** Handed to the JavaFX application, which JavaFX must create through a no-argument constructor. */
     private static volatile GameLoop pendingLoop;
     private static volatile KeyBindings pendingBindings;
@@ -121,8 +123,6 @@ public final class GuiLauncher {
             stage.setScene(scene);
 
             new AnimationTimer() {
-                private long lastDrawn = -1;
-
                 @Override
                 public void handle(long now) {
                     if (loop.isFinished()) {
@@ -134,10 +134,8 @@ public final class GuiLauncher {
                     if (s.screen() == GameSnapshot.Screen.GAME) {
                         held.movement().forEach(loop::submit);
                     }
-                    if (s.sequence() != lastDrawn) {
-                        renderer.draw(canvas.getGraphicsContext2D(), s);
-                        lastDrawn = s.sequence();
-                    }
+                    // Every frame, not only for new snapshots: movement glides between two of them.
+                    renderer.draw(canvas.getGraphicsContext2D(), s, now / NANOS_PER_SECOND);
                 }
             }.start();
 

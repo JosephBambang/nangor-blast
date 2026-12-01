@@ -5,7 +5,7 @@ IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Mileston
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
 - Every diagram is implemented and drawn from the code. Diagrams 4 and 6 were completed on 1 Dec.
-- `core` gained `MapDesigner` and `GameSnapshot.Screen.MAP_EDITOR` on 1 Dec for the Map Maker (B-03); no existing contract changed.
+- `core` gained `MapDesigner` and `GameSnapshot.Screen.MAP_EDITOR` on 1 Dec for the Map Maker (B-03); no existing contract changed. Also on 1 Dec, for the GUI: `Entity.direction()` and `Entity.speed()` with default values, and `tiles` and `entities` in `GameSnapshot`.
 
 ## Legend
 
@@ -67,6 +67,8 @@ classDiagram
         +position() Position
         +isActive() boolean
         +deactivate()
+        +direction() Direction
+        +speed() double
         +kind()* EntityKind
         +sprite()* SpriteId
         +update(double dt, GameWorld world)*
@@ -298,6 +300,8 @@ classDiagram
         +GameState state
         +Screen screen
         +List~SpriteId~ cells
+        +List~SpriteId~ tiles
+        +List~EntityView~ entities
         +List~PlayerHud~ players
         +Optional~BossHud~ boss
         +int score
@@ -547,7 +551,30 @@ classDiagram
     class GuiLauncher {
         +launch(GameLoop, GameConfig)$
     }
-    class GuiRenderer
+    class GuiRenderer {
+        +draw(GraphicsContext, GameSnapshot, double now)
+    }
+    class TilePainter {
+        +paint(GraphicsContext, SpriteId, int col, int row, double x, double y, double clock)
+    }
+    class EntityPainter {
+        +paint(GraphicsContext, SpriteId, double x, double y, Pose)
+    }
+    class HudPainter {
+        +paint(GraphicsContext, GameSnapshot)
+    }
+    class Animator {
+        +double MAX_GLIDE = 0.25$
+        -Map~Long, Track~ tracks
+        -double clock
+        +update(GameSnapshot, double now)
+        +x(EntityView) double
+        +y(EntityView) double
+    }
+    GuiRenderer o-- "1" TilePainter
+    GuiRenderer o-- "1" EntityPainter
+    GuiRenderer o-- "1" HudPainter
+    GuiRenderer o-- "1" Animator
     class HeldKeys {
         -Map~KeyCode, InputEvent~ down
         +movement() Collection~InputEvent~

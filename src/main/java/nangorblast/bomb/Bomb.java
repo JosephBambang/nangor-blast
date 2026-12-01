@@ -134,6 +134,12 @@ public abstract class Bomb extends Entity {
         }
     }
 
+    /** The speed of a kicked bomb. */
+    @Override
+    public double speed() {
+        return KICK_SPEED;
+    }
+
     public boolean isRolling() {
         return rolling != null;
     }

@@ -7,6 +7,10 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -25,10 +29,18 @@ import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
+import nangorblast.core.BombType;
+import nangorblast.core.Direction;
 import nangorblast.core.GameSnapshot;
+import nangorblast.core.GameSnapshot.BossHud;
+import nangorblast.core.GameSnapshot.EntityView;
+import nangorblast.core.GameSnapshot.PlayerHud;
+import nangorblast.core.GameSnapshot.Screen;
 import nangorblast.core.GameState;
 import nangorblast.core.InputEvent;
+import nangorblast.core.Position;
 import nangorblast.core.Rules;
+import nangorblast.core.SpriteId;
 import nangorblast.engine.GameConfig;
 import nangorblast.engine.GameSession;
 import nangorblast.engine.Wiring;
@@ -93,6 +105,47 @@ class GuiRendererTest {
         save("5-game-over", draw(over));
     }
 
+    /** One frame with every sprite, two players, and the damage window, for a visual check. */
+    @Test
+    void everySpriteDraws() throws Exception {
+        SpriteId[] all = SpriteId.values();
+        List<SpriteId> ground = new ArrayList<>(Collections.nCopies(14 * 10, SpriteId.FLOOR));
+        List<EntityView> entities = new ArrayList<>();
+        for (int i = 0; i < all.length; i++) {
+            Position p = new Position(1 + i % 6 * 2, 1 + i / 6 * 2);
+            if (all[i].layer() == 0) {
+                ground.set(p.y() * 14 + p.x(), all[i]);
+            } else {
+                entities.add(new EntityView(i, all[i], p, Direction.values()[i % 4], 4));
+            }
+        }
+        GameSnapshot s = new GameSnapshot(1, GameState.PLAYING, Screen.GAME, 14, 10, ground, ground, entities,
+                List.of(new PlayerHud(1, 3, BombType.PUMPED, true, 2, 4, false),
+                        new PlayerHud(2, 1, BombType.REMOTE, true, 1, 1, true)),
+                Optional.of(new BossHud(5, 8, 1, true)), 700, 25, "", List.of(), 0, List.of(), "", false);
+        save("7-every-sprite", draw(s));
+        WritableImage empty = draw(new GameSnapshot(1, GameState.PLAYING, Screen.GAME, 14, 10, ground, ground, List.of(),
+                s.players(), s.boss(), 700, 25, "", List.of(), 0, List.of(), "", false));
+        WritableImage full = draw(s);
+        for (EntityView e : entities) {
+            assertTrue(differs(empty, full, e.position()), e.sprite() + " is drawn");
+        }
+    }
+
+    private static boolean differs(WritableImage a, WritableImage b, Position tile) {
+        int left = (int) (GuiRenderer.PAD + tile.x() * GuiRenderer.TILE);
+        int top = (int) (GuiRenderer.HUD_HEIGHT + tile.y() * GuiRenderer.TILE);
+        int different = 0;
+        for (int y = 0; y < GuiRenderer.TILE; y++) {
+            for (int x = 0; x < GuiRenderer.TILE; x++) {
+                if (a.getPixelReader().getArgb(left + x, top + y) != b.getPixelReader().getArgb(left + x, top + y)) {
+                    different++;
+                }
+            }
+        }
+        return different > 100;
+    }
+
     @Test
     void mapTilesUseTheDesignColors() throws Exception {
         session.handle(InputEvent.of('1'));
@@ -105,7 +158,7 @@ class GuiRendererTest {
 
     private static WritableImage draw(GameSnapshot snapshot) throws Exception {
         return onFxThread(canvas -> {
-            new GuiRenderer().draw(canvas.getGraphicsContext2D(), snapshot);
+            new GuiRenderer().draw(canvas.getGraphicsContext2D(), snapshot, 0);
             return canvas.snapshot(null, null);
         });
     }

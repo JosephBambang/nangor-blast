@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,8 +79,7 @@ final class MapMaker implements SessionState {
                 cells.add(designer.spriteAt(new Position(x, y)));
             }
         }
-        return new SnapshotBuilder.MapView(designer.width(), designer.height(), cells, List.of(), Optional.empty(),
-                0, 0);
+        return SnapshotBuilder.MapView.ofCells(designer.width(), designer.height(), cells);
     }
 
     @Override

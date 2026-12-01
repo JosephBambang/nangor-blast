@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import nangorblast.core.EnemyFactory;
 import nangorblast.core.GameSystem;
+import nangorblast.core.MapDesigner;
 import nangorblast.core.MapLoader;
 import nangorblast.core.MapValidator;
 import nangorblast.core.PlayerFactory;
@@ -18,9 +19,10 @@ import nangorblast.core.PlayerFactory;
  * @param playerFactory player stream, P-01
  * @param enemyFactory  enemy stream, E-01 and E-03
  * @param systems       rule sets installed into every new game, for example power-up drops (W-05)
+ * @param mapDesigner   editor stream, B-03
  */
 public record GameModules(MapLoader mapLoader, MapValidator mapValidator, PlayerFactory playerFactory,
-                          EnemyFactory enemyFactory, List<GameSystem> systems) {
+                          EnemyFactory enemyFactory, List<GameSystem> systems, MapDesigner mapDesigner) {
 
     public GameModules {
         Objects.requireNonNull(mapLoader, "mapLoader");
@@ -28,5 +30,6 @@ public record GameModules(MapLoader mapLoader, MapValidator mapValidator, Player
         Objects.requireNonNull(playerFactory, "playerFactory");
         Objects.requireNonNull(enemyFactory, "enemyFactory");
         systems = List.copyOf(systems);
+        Objects.requireNonNull(mapDesigner, "mapDesigner");
     }
 }

@@ -13,6 +13,7 @@ import nangorblast.core.GameState;
 import nangorblast.core.GameSystem;
 import nangorblast.core.InvalidMapException;
 import nangorblast.core.MapData;
+import nangorblast.core.MapDesigner;
 import nangorblast.core.MapLoadException;
 import nangorblast.core.PlayerAgent;
 import nangorblast.core.Position;
@@ -45,6 +46,11 @@ public final class GameInitializer {
 
     public int playerCount() {
         return playerCount;
+    }
+
+    /** The draft map of the Map Maker (B03). */
+    MapDesigner mapDesigner() {
+        return modules.mapDesigner();
     }
 
     /**

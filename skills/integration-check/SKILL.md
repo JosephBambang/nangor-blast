@@ -16,7 +16,7 @@ Play the integrated build from `main` and check it against the acceptance criter
 ## Procedure
 
 1. **Build and unit-test.** Run `make clean`, `make build`, `make test`. Record the test count and any failure verbatim. Stop the check if `make test` fails.
-2. **Check the wiring.** `src/main/java/nangorblast/engine/Wiring.java` uses each merged stream instead of its stub. List any `engine.stub` class still wired; at I-02 and I-03 none may remain.
+2. **Check the wiring.** `src/main/java/nangorblast/engine/Wiring.java` uses each merged stream instead of its stub. No class from `engine.stub` may remain in `src/main`.
 3. **Play the script.** Run `make run` (and `make run-gui` for B01). Play each row of the scripts below that applies to the checkpoint. Default keys: `W A S D` move, `B` place, `N` / `E` / `R` select Normal / Pumped / Remote, `Q` detonate, `P` pause.
 4. **Read the log.** Open `logs/nangor-blast.log`. Note every `ERROR` or `WARN` line and any stack trace.
 5. **Record.** Write the result table (below) into the checkpoint's row in `doc/TODO.md` in one line per failing item, and apply the fallback rule in `doc/WORKFLOW.md` to every Must task that failed.
@@ -25,10 +25,10 @@ Play the integrated build from `main` and check it against the acceptance criter
 
 | # | Story | Steps | Expected |
 | --- | --- | --- | --- |
-| 1 | US-01 | Start the game. Press `x`. | Menu shows Start Game, How to Play, Exit; `x` shows an error and the menu stays. |
+| 1 | US-01 | Start the game. Press `x`. | Menu shows Start Game, How to Play, Map Maker, Exit; `x` shows an error and the menu stays. |
 | 2 | US-01 | Press `2`, then Esc. Press `1`. | How to Play lists the keys from `config/game.properties`; Start Game shows the White Glacier map, 1 player, 5 enemies, Mantis, `SCORE 0000`, `TIME 300`. |
 | 3 | US-02 | Walk into a wall, a block, and an enemy. | The player does not enter any of them. |
-| 4 | US-03 | Press `B` on a floor tile, step off, try to step back on. Wait. | A bomb appears with the Normal glyph; re-entry is refused; it explodes after 3 s in a plus shape for 0.5 s and frees the capacity. |
+| 4 | US-03 | Press `B` on a floor tile, step off, try to step back on. Wait. | A bomb appears with the Normal glyph; re-entry is refused, and the push kicks the bomb away if the tile behind it is free (B02); it explodes after 3 s in a plus shape for 0.5 s and frees the capacity. |
 | 5 | US-03 | Place a bomb next to a Destructible Block `D`. | The block is destroyed; the explosion stops there; the tile becomes walkable. |
 | 6 | US-04 | Stand in your own explosion. | One life lost; the player respawns at the spawn tile and is shown as invulnerable for 1.5 s. |
 | 7 | US-05 | Let a Normal Enemy touch the player. Bomb an enemy. | Contact costs one life; the bombed enemy disappears and the score rises by 100. |
@@ -55,8 +55,8 @@ Play the integrated build from `main` and check it against the acceptance criter
 | --- | --- | --- | --- |
 | 19 | US-B01 | Repeat rows 1, 2, 4, 8, 9 in `make run-gui`. | Same behavior in the window; the CLI still works afterwards. |
 | 20 | US-B02 | Walk into a placed bomb. | It slides until blocked and explodes on its normal fuse. |
-| 21 | US-B03 | Open the Map Maker, build an invalid map, then a valid one; save, load, play it. | The invalid map is refused with the reason; the valid one plays. |
-| 22 | US-B04 | Set `players=2`, play with both keymaps at once. | Separate lives and power-ups; shared score and timer; `LOSE` only when both are out; `WIN` when one active player reaches the exit after the boss falls. |
+| 21 | US-B03 | Menu option 3. `N` for an empty room, `V`, `S`. `Esc`, `3` again, paint a valid map (arrows, Space, `Q`/`E`), `V`, `S`, `N`, `L`, `P`. | The invalid map is refused with the reason; the valid one plays. |
+| 22 | US-B04 | Set `players=2`, play with both keymaps at once in `make run-gui` (a terminal repeats only the last held key). | Separate lives and power-ups; shared score and timer; `LOSE` only when both are out; `WIN` when one active player reaches the exit after the boss falls. |
 | 23 | US-B05 | Compare the design-pattern table in `doc/ARCHITECTURE.md` with the code. | Every listed class exists and plays the stated role. |
 
 ## Output

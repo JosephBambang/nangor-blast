@@ -53,7 +53,7 @@ class GameLoopTest {
     void runsOnANamedThreadAndStopsOnExit() throws InterruptedException {
         GameLoop loop = new GameLoop(newSession(), 60);
         loop.start();
-        loop.submit(InputEvent.of('3'));
+        loop.submit(InputEvent.of('4'));
         assertTrue(loop.awaitFinish(2, TimeUnit.SECONDS));
         assertTrue(loop.failure().isEmpty());
     }
@@ -73,7 +73,7 @@ class GameLoopTest {
                             updateThread.set(Thread.currentThread().getName());
                         }
                     });
-                }));
+                }), base.mapDesigner());
         GameSession session = new GameSession(new GameInitializer(modules, 1, 1),
                 TestSupport.config().keyBindings(), TestSupport.WHITE_GLACIER);
         GameLoop loop = new GameLoop(session, 60);
@@ -103,7 +103,7 @@ class GameLoopTest {
         AtomicReference<Throwable> readerError = new AtomicReference<>();
         Set<String> threadNames = ConcurrentHashMap.newKeySet();
 
-        // Keys that start, play, pause, resume, restart; never Exit (3 in the main menu is avoided).
+        // Keys that start, play, pause, resume, restart; never Exit (4 in the main menu is avoided).
         InputEvent[] keys = {
             InputEvent.of('1'), InputEvent.of('w'), InputEvent.of('a'), InputEvent.of('s'), InputEvent.of('d'),
             InputEvent.of('b'), InputEvent.of('e'), InputEvent.of('n'), InputEvent.of('q'), InputEvent.of('p'),

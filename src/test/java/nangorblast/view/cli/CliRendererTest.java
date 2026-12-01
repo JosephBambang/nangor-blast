@@ -43,11 +43,12 @@ class CliRendererTest {
     }
 
     @Test
-    void mainMenuShowsTheThreeOptions() throws IOException {
+    void mainMenuShowsTheOptions() throws IOException {
         String text = render(session.snapshot());
         assertTrue(text.contains("1. Start Game"));
         assertTrue(text.contains("2. How to Play"));
-        assertTrue(text.contains("3. Exit"));
+        assertTrue(text.contains("3. Map Maker"));
+        assertTrue(text.contains("4. Exit"));
     }
 
     @Test
@@ -89,6 +90,17 @@ class CliRendererTest {
         assertTrue(text.contains("1. Resume"));
         assertTrue(text.contains("2. Restart"));
         assertTrue(text.contains("3. Main Menu"));
+    }
+
+    @Test
+    void mapMakerShowsTheDraftTheBrushAndTheMessage() throws IOException {
+        session.handle(InputEvent.of('3'));
+        session.handle(InputEvent.of('v'));
+        String text = render(session.snapshot());
+        assertTrue(text.contains("BRUSH #  Indestructible Block"), text);
+        assertTrue(text.contains("# P . . I . . . D . . . X #"), text);
+        assertTrue(text.contains("The map is valid."), text);
+        assertTrue(text.contains("Esc to return to the menu"), text);
     }
 
     @Test

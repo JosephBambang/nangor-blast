@@ -13,8 +13,7 @@ import nangorblast.core.SpriteId;
 import nangorblast.core.event.Events;
 
 /**
- * Placeholder enemy until E-01 (and boss until E-03): stands still, blocks players, dies to
- * damage. The boss stub has 8 health and is never vulnerable.
+ * An enemy for engine tests: stands still, blocks players, dies to damage. The boss stub has 8 health and is never vulnerable.
  */
 public final class StubEnemy extends Entity implements Hostile {
 

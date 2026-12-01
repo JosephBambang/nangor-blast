@@ -17,8 +17,8 @@ import nangorblast.core.PlayerAgent;
 import nangorblast.core.Position;
 import nangorblast.core.SpriteId;
 import nangorblast.core.Tile;
-import nangorblast.engine.stub.StubPlayer;
-import nangorblast.engine.stub.StubTile;
+import nangorblast.player.DefaultPlayerFactory;
+import nangorblast.core.fake.FakeTile;
 
 /** Shared helpers for engine tests. */
 final class TestSupport {
@@ -48,12 +48,12 @@ final class TestSupport {
                 Position p = new Position(x, y);
                 char c = rows[y].charAt(x);
                 tiles[y][x] = switch (c) {
-                    case '#' -> StubTile.WALL;
-                    case 'D' -> StubTile.DESTRUCTIBLE;
-                    case 'R' -> StubTile.REINFORCED;
-                    case 'I' -> StubTile.ICE;
-                    case 'X' -> StubTile.EXIT;
-                    default -> StubTile.FLOOR;
+                    case '#' -> FakeTile.WALL;
+                    case 'D' -> FakeTile.DESTRUCTIBLE;
+                    case 'R' -> FakeTile.REINFORCED;
+                    case 'I' -> FakeTile.ICE;
+                    case 'X' -> FakeTile.EXIT;
+                    default -> FakeTile.FLOOR;
                 };
                 switch (c) {
                     case 'P' -> player = p;
@@ -68,11 +68,11 @@ final class TestSupport {
         return new MapData("Test", grid, player, enemies, boss == null ? player : boss, exit, List.of());
     }
 
-    /** A game on {@code rows} with one stub player at P and no enemies; state PLAYING. */
+    /** A game on {@code rows} with one player at P and no enemies; state PLAYING. */
     static Game game(String... rows) {
         MapData map = map(rows);
         Game game = new Game(map, new Random(1), 300);
-        game.addPlayer(new StubPlayer(1, map.playerSpawn()));
+        game.addPlayer(new DefaultPlayerFactory().createPlayer(1, map.playerSpawn()));
         game.setGameState(nangorblast.core.GameState.PLAYING);
         return game;
     }

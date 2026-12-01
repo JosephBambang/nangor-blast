@@ -13,6 +13,7 @@ import nangorblast.core.GameSnapshot;
 import nangorblast.core.GameState;
 import nangorblast.core.InputEvent;
 import nangorblast.core.InvalidMapException;
+import nangorblast.core.MapDesigner;
 import nangorblast.core.MapLoadException;
 import nangorblast.input.Action;
 import nangorblast.input.KeyBindings;
@@ -26,9 +27,14 @@ public final class GameSession {
 
     private static final Logger LOG = LoggerFactory.getLogger(GameSession.class);
 
+    private static final String CONTROLS_FORMAT = "%-24s %-16s %s";
+
     private final GameInitializer initializer;
     private final KeyBindings bindings;
     private final Path mapFile;
+    /** The map of the current game, which restart plays again: the configured one or a Map Maker one. */
+    private Path currentMapFile;
+    private MapMaker mapMaker;
     private SessionState state = new States.MainMenu(); // F09.1.2 #1
     private Game game;
     private String message = "";
@@ -40,6 +46,7 @@ public final class GameSession {
         this.initializer = Objects.requireNonNull(initializer, "initializer");
         this.bindings = Objects.requireNonNull(bindings, "bindings");
         this.mapFile = Objects.requireNonNull(mapFile, "mapFile");
+        this.currentMapFile = mapFile;
     }
 
     public static GameSession fromConfig(GameModules modules, GameConfig config) {
@@ -70,10 +77,7 @@ public final class GameSession {
     }
 
     public GameSnapshot snapshot() {
-        SnapshotBuilder.MapView map = game == null || state.screen() == GameSnapshot.Screen.MAIN_MENU
-                || state.screen() == GameSnapshot.Screen.HOW_TO_PLAY
-                ? SnapshotBuilder.MapView.EMPTY
-                : SnapshotBuilder.mapView(game);
+        SnapshotBuilder.MapView map = state.mapView(this);
         return new GameSnapshot(++sequence, state.gameState(), state.screen(), map.width(), map.height(),
                 map.cells(), map.players(), map.boss(), map.score(), map.timeLeft(),
                 state.menuTitle(), state.menuOptions(), state.selectedOption(), state.lines(this),
@@ -87,10 +91,16 @@ public final class GameSession {
         state = next;
     }
 
-    /** F09.1.2 #3 and F00.2; an invalid map shows an error and stays in the menu (F00.3 #7). */
+    /** F09.1.2 #3: the configured map. */
     void startNewGame() {
+        startNewGame(mapFile);
+    }
+
+    /** F00.2; an invalid map shows an error and stays in the menu (F00.3 #7). */
+    void startNewGame(Path map) {
+        currentMapFile = map;
         try {
-            game = initializer.newGame(mapFile);
+            game = initializer.newGame(map);
             clearMessage();
             change(new States.Playing());
         } catch (MapLoadException | InvalidMapException e) {
@@ -104,7 +114,7 @@ public final class GameSession {
     /** F00.4: a new game from the same map file. */
     void restart() {
         LOG.info("Restart");
-        startNewGame();
+        startNewGame(currentMapFile);
     }
 
     void resume() {
@@ -122,6 +132,21 @@ public final class GameSession {
         game = null;
         clearMessage();
         change(new States.MainMenu());
+    }
+
+    /** B03. The first visit starts from the configured map, later visits from the last draft. */
+    void openMapMaker() {
+        if (mapMaker == null) {
+            MapDesigner designer = initializer.mapDesigner();
+            try {
+                designer.load(mapFile);
+            } catch (MapLoadException e) {
+                LOG.warn("The Map Maker starts empty", e);
+            }
+            mapMaker = new MapMaker(designer, mapFile.toAbsolutePath().getParent());
+        }
+        clearMessage();
+        change(mapMaker);
     }
 
     void exit() {
@@ -151,6 +176,11 @@ public final class GameSession {
         messageIsError = true;
     }
 
+    void showInfo(String text) {
+        message = text;
+        messageIsError = false;
+    }
+
     void clearMessage() {
         message = "";
         messageIsError = false;
@@ -165,23 +195,24 @@ public final class GameSession {
         lines.add("Bombs: Normal explodes after 3 s. Pumped explodes after 4.5 s with");
         lines.add("+2 range and breaks Reinforced Blocks. Remote explodes only when you");
         lines.add("detonate it, after you pick up the Remote Detonator (r).");
-        lines.add("Ice Tiles (I) make you slide until you reach normal ground.");
-        lines.add("Mantis can be damaged only while it flashes after an attack.");
+        lines.add("Ice Tiles (I) make you slide. Walk into a bomb to kick it.");
+        lines.add("Mantis can be damaged only while it is shown inverted after an attack.");
         lines.add("");
-        int players = initializer.playerCount();
-        for (int id = 1; id <= players; id++) {
-            lines.add(players == 1 ? "Controls:" : "Player " + id + " controls:");
-            for (Action action : Action.values()) {
-                List<InputEvent> keys = new ArrayList<>(bindings.keysFor(id, action));
-                if (players == 1) {
-                    keys.addAll(bindings.keysFor(2, action));
-                }
-                if (!keys.isEmpty()) {
-                    String names = keys.stream().map(KeyBindings::displayName).collect(Collectors.joining(" / "));
-                    lines.add(String.format("  %-22s %s", action.label(), names));
-                }
-            }
+        boolean coop = initializer.playerCount() == 2;
+        lines.add(coop ? String.format(CONTROLS_FORMAT, "Controls:", "Player 1", "Player 2") : "Controls:");
+        for (Action action : Action.values()) {
+            // One line per action, so the page also fits the terminal in co-op.
+            String one = keyNames(1, action);
+            String two = keyNames(2, action);
+            String both = two.isEmpty() ? one : one + " / " + two; // single player: both keymaps work
+            lines.add(String.format(CONTROLS_FORMAT, "  " + action.label(), coop ? one : both, coop ? two : "")
+                    .stripTrailing());
         }
         return lines;
+    }
+
+    private String keyNames(int playerId, Action action) {
+        return bindings.keysFor(playerId, action).stream().map(KeyBindings::displayName)
+                .collect(Collectors.joining(" / "));
     }
 }

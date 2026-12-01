@@ -37,7 +37,7 @@ public final class CliRenderer {
         switch (s.screen()) {
             case MAIN_MENU -> drawMainMenu(g, size, s);
             case HOW_TO_PLAY -> drawHowToPlay(g, size, s);
-            case GAME, PAUSE, GAME_OVER -> drawGame(g, size, s);
+            case GAME, PAUSE, GAME_OVER, MAP_EDITOR -> drawGame(g, size, s);
         }
     }
 
@@ -90,10 +90,8 @@ public final class CliRenderer {
     }
 
     private void drawGame(TextGraphics g, TerminalSize size, GameSnapshot s) {
-        List<String> hud = new ArrayList<>();
-        hud.add(HudText.statusLine(s));
-        hud.addAll(HudText.bombLines(s));
-        hud.add(HudText.bossLine(s));
+        List<String> hud = HudText.header(s);
+        boolean editing = s.screen() == Screen.MAP_EDITOR;
 
         int panelWidth = PANEL_INNER + 2;
         int left = Math.max(0, (size.getColumns() - panelWidth) / 2);
@@ -112,17 +110,21 @@ public final class CliRenderer {
         for (int y = 0; y < s.height(); y++) {
             panelLine(g, left, row, "");
             for (int x = 0; x < s.width(); x++) {
-                drawCell(g, mapLeft + x * CELL_WIDTH, row, s.cell(x, y));
+                boolean cursor = editing && s.selectedOption() == y * s.width() + x;
+                drawCell(g, mapLeft + x * CELL_WIDTH, row, s.cell(x, y), cursor);
             }
             row++;
         }
         border(g, left, row++, panelWidth);
         g.setBackgroundColor(BG);
-        g.setForegroundColor(s.messageIsError() ? DANGER : MUTED);
-        panelLine(g, left, row++, s.message().isEmpty() ? HudText.hint(s) : s.message());
-        border(g, left, row, panelWidth);
-
-        if (s.screen() != Screen.GAME) {
+        // Map Maker messages name a tile and can be longer than the panel, so they go below it.
+        boolean hint = s.message().isEmpty() || editing;
+        g.setForegroundColor(!hint && s.messageIsError() ? DANGER : MUTED);
+        panelLine(g, left, row++, hint ? HudText.hint(s) : s.message());
+        border(g, left, row++, panelWidth);
+        if (editing) {
+            drawMessage(g, size, row, s);
+        } else if (s.screen() != Screen.GAME) {
             drawOverlay(g, left, mapTop, panelWidth, s);
         }
     }
@@ -186,10 +188,11 @@ public final class CliRenderer {
         }
     }
 
-    private void drawCell(TextGraphics g, int col, int row, SpriteId sprite) {
+    /** One tile, two characters wide; the editor cursor inverts it (DESIGN.md editor-cursor). */
+    private void drawCell(TextGraphics g, int col, int row, SpriteId sprite, boolean cursor) {
         Palette.Style style = Palette.style(sprite);
-        g.setForegroundColor(color(style.foreground()));
-        g.setBackgroundColor(color(style.background()));
+        g.setForegroundColor(cursor ? BG : color(style.foreground()));
+        g.setBackgroundColor(cursor ? TEXT : color(style.background()));
         g.enableModifiers(SGR.BOLD);
         g.putString(col, row, style.glyph() + " ");
         g.disableModifiers(SGR.BOLD);

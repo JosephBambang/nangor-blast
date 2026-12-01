@@ -37,4 +37,9 @@ interface SessionState {
     default List<String> lines(GameSession session) {
         return List.of();
     }
+
+    /** The map part of the snapshot; most screens have none. */
+    default SnapshotBuilder.MapView mapView(GameSession session) {
+        return SnapshotBuilder.MapView.EMPTY;
+    }
 }

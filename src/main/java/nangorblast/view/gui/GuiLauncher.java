@@ -22,6 +22,7 @@ import nangorblast.core.GameSnapshot;
 import nangorblast.core.InputEvent;
 import nangorblast.engine.GameConfig;
 import nangorblast.engine.GameLoop;
+import nangorblast.input.KeyBindings;
 
 /**
  * Starts the JavaFX view (bonus B01). The same {@link GameLoop} as the CLI runs on its own
@@ -34,6 +35,7 @@ public final class GuiLauncher {
 
     /** Handed to the JavaFX application, which JavaFX must create through a no-argument constructor. */
     private static volatile GameLoop pendingLoop;
+    private static volatile KeyBindings pendingBindings;
 
     private GuiLauncher() {
     }
@@ -46,6 +48,7 @@ public final class GuiLauncher {
      */
     public static void launch(GameLoop loop, GameConfig config) throws IOException, InterruptedException {
         pendingLoop = Objects.requireNonNull(loop, "loop");
+        pendingBindings = config.keyBindings();
         try {
             Application.launch(App.class);
         } catch (RuntimeException e) {
@@ -96,6 +99,7 @@ public final class GuiLauncher {
     public static final class App extends Application {
 
         private final GuiRenderer renderer = new GuiRenderer();
+        private final HeldKeys held = new HeldKeys(pendingBindings);
 
         @Override
         public void start(Stage stage) {
@@ -103,9 +107,14 @@ public final class GuiLauncher {
             Canvas canvas = new Canvas(GuiRenderer.WIDTH, GuiRenderer.HEIGHT);
             Scene scene = new Scene(new StackPane(canvas));
             scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-                toInput(e).ifPresent(loop::submit);
+                toInput(e).ifPresent(input -> {
+                    held.press(e.getCode(), input);
+                    loop.submit(input);
+                });
                 e.consume();
             });
+            scene.addEventFilter(KeyEvent.KEY_RELEASED, e -> held.release(e.getCode()));
+            stage.focusedProperty().addListener((observable, before, focused) -> held.clear());
             stage.setOnCloseRequest(e -> loop.submit(InputEvent.of(InputEvent.Key.CLOSE)));
             stage.setTitle("Nangor Blast");
             stage.setResizable(false);
@@ -122,6 +131,9 @@ public final class GuiLauncher {
                         return;
                     }
                     GameSnapshot s = loop.latestSnapshot();
+                    if (s.screen() == GameSnapshot.Screen.GAME) {
+                        held.movement().forEach(loop::submit);
+                    }
                     if (s.sequence() != lastDrawn) {
                         renderer.draw(canvas.getGraphicsContext2D(), s);
                         lastDrawn = s.sequence();

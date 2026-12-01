@@ -1,6 +1,5 @@
 package nangorblast.view.gui;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javafx.geometry.VPos;
@@ -45,7 +44,7 @@ final class GuiRenderer {
         switch (s.screen()) {
             case MAIN_MENU -> drawMainMenu(g, s);
             case HOW_TO_PLAY -> drawHowToPlay(g, s);
-            case GAME, PAUSE, GAME_OVER -> drawGame(g, s);
+            case GAME, PAUSE, GAME_OVER, MAP_EDITOR -> drawGame(g, s);
         }
     }
 
@@ -85,10 +84,7 @@ final class GuiRenderer {
     }
 
     private void drawGame(GraphicsContext g, GameSnapshot s) {
-        List<String> hud = new ArrayList<>();
-        hud.add(HudText.statusLine(s));
-        hud.addAll(HudText.bombLines(s));
-        hud.add(HudText.bossLine(s));
+        List<String> hud = HudText.header(s);
         g.setTextAlign(TextAlignment.LEFT);
         g.setFont(HUD_FONT);
         double y = PAD + HUD_LINE / 2;
@@ -111,7 +107,9 @@ final class GuiRenderer {
         g.setFill(color(s.messageIsError() ? Palette.DANGER : Palette.HUD_MUTED));
         g.fillText(s.message().isEmpty() ? HudText.hint(s) : s.message(), PAD, messageY);
 
-        if (s.screen() != Screen.GAME) {
+        if (s.screen() == Screen.MAP_EDITOR) {
+            drawCursor(g, PAD + s.selectedOption() % s.width() * TILE, top + s.selectedOption() / s.width() * TILE);
+        } else if (s.screen() != Screen.GAME) {
             drawOverlay(g, s, top);
         }
     }
@@ -149,6 +147,13 @@ final class GuiRenderer {
         g.setLineWidth(2);
         g.strokeRoundRect(x + 5, y + 5, TILE - 10, TILE - 10, 14, 14);
         glyph(g, glyph, x, y, fg);
+    }
+
+    /** DESIGN.md editor-cursor: a frame around the highlighted tile. */
+    private void drawCursor(GraphicsContext g, double x, double y) {
+        g.setStroke(color(Palette.HUD_TEXT));
+        g.setLineWidth(3);
+        g.strokeRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3);
     }
 
     private void glyph(GraphicsContext g, String glyph, double x, double y, Color color) {

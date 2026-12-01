@@ -34,7 +34,7 @@ class GameSessionTest {
         GameSnapshot s = session.snapshot();
         assertEquals(GameState.MENU, s.state(), "F09.1.2 #1");
         assertEquals(Screen.MAIN_MENU, s.screen());
-        assertEquals(java.util.List.of("Start Game", "How to Play", "Exit"), s.menuOptions(), "F09.1.1");
+        assertEquals(java.util.List.of("Start Game", "How to Play", "Map Maker", "Exit"), s.menuOptions(), "F09.1.1");
         assertFalse(s.hasMap());
     }
 
@@ -76,7 +76,7 @@ class GameSessionTest {
 
     @Test
     void exitStopsTheProgram() {
-        press('3');
+        press('4');
         assertFalse(session.isRunning(), "F09.1.2 #5");
     }
 

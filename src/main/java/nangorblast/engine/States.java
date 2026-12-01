@@ -12,11 +12,11 @@ final class States {
     private States() {
     }
 
-    /** F09.1.1: Start Game, How to Play, Exit. */
+    /** F09.1.1: Start Game, How to Play, Exit, and the Map Maker of B03. */
     static final class MainMenu extends MenuState {
 
         MainMenu() {
-            super(List.of("Start Game", "How to Play", "Exit"));
+            super(List.of("Start Game", "How to Play", "Map Maker", "Exit"));
         }
 
         @Override
@@ -39,6 +39,7 @@ final class States {
             switch (index) {
                 case 0 -> session.startNewGame();      // F09.1.2 #3
                 case 1 -> session.change(new HowToPlay()); // F09.1.2 #4
+                case 2 -> session.openMapMaker();      // B03
                 default -> session.exit();             // F09.1.2 #5
             }
         }
@@ -92,6 +93,11 @@ final class States {
         }
 
         @Override
+        public SnapshotBuilder.MapView mapView(GameSession session) {
+            return SnapshotBuilder.mapView(session.game());
+        }
+
+        @Override
         public void handle(GameSession session, InputEvent event) {
             if (session.bindings().isPause(event)) {
                 session.pause(); // F09.5
@@ -125,6 +131,11 @@ final class States {
         @Override
         public Screen screen() {
             return Screen.PAUSE;
+        }
+
+        @Override
+        public SnapshotBuilder.MapView mapView(GameSession session) {
+            return SnapshotBuilder.mapView(session.game());
         }
 
         @Override
@@ -172,6 +183,11 @@ final class States {
         }
 
         @Override
+        public SnapshotBuilder.MapView mapView(GameSession session) {
+            return SnapshotBuilder.mapView(session.game());
+        }
+
+        @Override
         public String menuTitle() {
             return result == GameState.WIN ? "YOU WIN" : "GAME OVER";
         }
@@ -181,7 +197,7 @@ final class States {
             Game game = session.game();
             String reason;
             if (result == GameState.WIN) {
-                reason = "Deeper cleared White Glacier and reached the exit.";
+                reason = game.currentMap().name() + " cleared!";
             } else if (game.timer() <= 0) {
                 reason = "Time ran out.";
             } else {

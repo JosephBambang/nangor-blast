@@ -51,15 +51,28 @@ public final class HudText {
                 + (b.vulnerable() ? "  VULNERABLE!" : "");
     }
 
+    /** The lines above the map: HUD during play, brush and keys in the Map Maker. */
+    public static List<String> header(GameSnapshot s) {
+        if (s.screen() == GameSnapshot.Screen.MAP_EDITOR) {
+            return s.lines();
+        }
+        List<String> header = new ArrayList<>();
+        header.add(statusLine(s));
+        header.addAll(bombLines(s));
+        header.add(bossLine(s));
+        return header;
+    }
+
     /** Key hint for the message line under the map when no message is shown. */
     public static String hint(GameSnapshot s) {
         return switch (s.screen()) {
             case PAUSE, GAME_OVER -> "Press 1-" + s.menuOptions().size() + ", or use Up/Down and Enter";
+            case MAP_EDITOR -> "Esc to return to the menu";
             default -> "P or Esc to pause";
         };
     }
 
     public static boolean timeIsLow(GameSnapshot s) {
-        return s.timeLeft() < Palette.LOW_TIME_SECONDS;
+        return s.screen() != GameSnapshot.Screen.MAP_EDITOR && s.timeLeft() < Palette.LOW_TIME_SECONDS;
     }
 }

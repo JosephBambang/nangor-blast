@@ -21,7 +21,7 @@ import java.util.Optional;
  * @param timeLeft     whole seconds left on the timer, rounded up
  * @param menuTitle    title of the current menu, or empty
  * @param menuOptions  options of the current menu, or empty
- * @param selectedOption index of the highlighted option
+ * @param selectedOption index of the highlighted option, or of the highlighted cell in the Map Maker
  * @param lines        body text, for example the How to Play page
  * @param message      status or error line, or empty
  * @param messageIsError whether {@code message} is an error
@@ -50,7 +50,9 @@ public record GameSnapshot(
         HOW_TO_PLAY,
         GAME,
         PAUSE,
-        GAME_OVER
+        GAME_OVER,
+        /** The Map Maker (B03): {@code cells} is the draft and {@code selectedOption} the highlighted cell. */
+        MAP_EDITOR
     }
 
     /** HUD data for one player. */

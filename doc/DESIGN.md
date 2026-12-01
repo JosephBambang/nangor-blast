@@ -130,6 +130,9 @@ components:
   menu-item-selected:
     textColor: "{colors.background}"
     backgroundColor: "{colors.hud-text}"
+  editor-cursor:
+    textColor: "{colors.background}"
+    backgroundColor: "{colors.hud-text}"
   message-error:
     textColor: "{colors.danger}"
 ---
@@ -195,6 +198,7 @@ Tiles are square with `{rounded.none}`. In the GUI, bombs and power-ups may use 
 - **Bombs**: a placed bomb uses `entity-bomb-normal`, `entity-bomb-pumped`, or `entity-bomb-remote` for its `BombType` and keeps it until it explodes; changing the selection does not change it (F02.3 #4, #10).
 - **Effects**: `effect-warning` marks every tile of an upcoming boss attack for 1 s, then becomes `effect-explosion` colored tiles for the attack duration.
 - **HUD**: `hud-timer-low` applies below 30 s.
+- **Map Maker**: `editor-cursor` inverts the highlighted cell in the CLI and frames it in the GUI. The four lines above the map show the brush, the slot, and the keys in place of the HUD; the CLI shows messages below the panel because they can be longer than it.
 - **Menu**: exactly one `menu-item-selected` at a time.
 - **Messages**: `message-error` for invalid input and invalid map errors.
 

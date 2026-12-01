@@ -15,6 +15,8 @@ import java.util.Optional;
  * @param width        map width in tiles, 0 when no game is loaded
  * @param height       map height in tiles, 0 when no game is loaded
  * @param cells        top sprite per cell, row by row; empty when no game is loaded
+ * @param tiles        ground sprite per cell, also under entities; empty when there are no entities
+ * @param entities     everything on the map in drawing order; empty when no game is loaded
  * @param players      HUD data per player
  * @param boss         HUD data for the boss, if one is alive
  * @param score        current score (F08.1)
@@ -33,6 +35,8 @@ public record GameSnapshot(
         int width,
         int height,
         List<SpriteId> cells,
+        List<SpriteId> tiles,
+        List<EntityView> entities,
         List<PlayerHud> players,
         Optional<BossHud> boss,
         int score,
@@ -55,6 +59,15 @@ public record GameSnapshot(
         MAP_EDITOR
     }
 
+    /**
+     * One entity as a view sees it.
+     *
+     * @param id    stays the same from snapshot to snapshot, so a view can follow a moving entity
+     * @param speed tiles per second while it moves
+     */
+    public record EntityView(long id, SpriteId sprite, Position position, Direction direction, double speed) {
+    }
+
     /** HUD data for one player. */
     public record PlayerHud(int playerId, int lives, BombType selectedBomb, boolean remoteUnlocked,
                             int bombCapacity, int blastRange, boolean invulnerable) {
@@ -68,6 +81,8 @@ public record GameSnapshot(
         Objects.requireNonNull(state, "state");
         Objects.requireNonNull(screen, "screen");
         cells = List.copyOf(cells);
+        tiles = List.copyOf(tiles);
+        entities = List.copyOf(entities);
         players = List.copyOf(players);
         Objects.requireNonNull(boss, "boss");
         menuTitle = Objects.requireNonNullElse(menuTitle, "");
@@ -77,6 +92,15 @@ public record GameSnapshot(
         if (cells.size() != width * height) {
             throw new IllegalArgumentException("cells has " + cells.size() + " entries for " + width + "x" + height);
         }
+    }
+
+    /** A snapshot without separate tiles and entities, for views that draw {@code cells} only. */
+    public GameSnapshot(long sequence, GameState state, Screen screen, int width, int height, List<SpriteId> cells,
+                        List<PlayerHud> players, Optional<BossHud> boss, int score, int timeLeft, String menuTitle,
+                        List<String> menuOptions, int selectedOption, List<String> lines, String message,
+                        boolean messageIsError) {
+        this(sequence, state, screen, width, height, cells, List.of(), List.of(), players, boss, score, timeLeft,
+                menuTitle, menuOptions, selectedOption, lines, message, messageIsError);
     }
 
     /** The top sprite at column {@code x}, row {@code y}. */

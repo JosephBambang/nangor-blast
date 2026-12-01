@@ -79,7 +79,7 @@ public final class GameSession {
     public GameSnapshot snapshot() {
         SnapshotBuilder.MapView map = state.mapView(this);
         return new GameSnapshot(++sequence, state.gameState(), state.screen(), map.width(), map.height(),
-                map.cells(), map.players(), map.boss(), map.score(), map.timeLeft(),
+                map.cells(), map.tiles(), map.entities(), map.players(), map.boss(), map.score(), map.timeLeft(),
                 state.menuTitle(), state.menuOptions(), state.selectedOption(), state.lines(this),
                 message, messageIsError);
     }
@@ -189,14 +189,14 @@ public final class GameSession {
     /** F09.1.1 How to Play: goal, rules, and the configured controls. */
     List<String> howToPlayLines() {
         List<String> lines = new ArrayList<>();
-        lines.add("Goal: defeat all 5 enemies and the boss Mantis, then reach the exit X");
+        lines.add("Goal: defeat the 5 enemies and the boss Mantis, then reach the exit");
         lines.add("before the 300-second timer runs out. You have 3 lives.");
         lines.add("");
         lines.add("Bombs: Normal explodes after 3 s. Pumped explodes after 4.5 s with");
         lines.add("+2 range and breaks Reinforced Blocks. Remote explodes only when you");
         lines.add("detonate it, after you pick up the Remote Detonator (r).");
         lines.add("Ice Tiles (I) make you slide. Walk into a bomb to kick it.");
-        lines.add("Mantis can be damaged only while it is shown inverted after an attack.");
+        lines.add("Mantis takes damage only while it is highlighted, after an attack.");
         lines.add("");
         boolean coop = initializer.playerCount() == 2;
         lines.add(coop ? String.format(CONTROLS_FORMAT, "Controls:", "Player 1", "Player 2") : "Controls:");

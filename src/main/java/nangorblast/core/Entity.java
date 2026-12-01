@@ -32,6 +32,16 @@ public abstract class Entity {
         active = false;
     }
 
+    /** Where the entity faces; entities without a facing keep the default. Read by the views. */
+    public Direction direction() {
+        return Direction.DOWN;
+    }
+
+    /** Tiles per second while it moves, 0 for entities that never move. Read by the views. */
+    public double speed() {
+        return 0;
+    }
+
     public abstract EntityKind kind();
 
     public abstract SpriteId sprite();

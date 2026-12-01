@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -53,6 +54,9 @@ public final class Game implements GameWorld {
     private final GameTimer timer;
     private GameState gameState = GameState.MENU;
     private long nextActivationId = 1;
+    /** A number per entity on the map, so that views can follow it from snapshot to snapshot. */
+    private final Map<Entity, Long> viewIds = new IdentityHashMap<>();
+    private long nextViewId = 1;
 
     Game(MapData map, Random random, double timerSeconds) {
         this.currentMap = Objects.requireNonNull(map, "map");
@@ -192,7 +196,13 @@ public final class Game implements GameWorld {
         }
     }
 
+    /** The number of {@code entity} in snapshots. */
+    long viewId(Entity entity) {
+        return viewIds.get(entity);
+    }
+
     private void removeInactive() {
+        viewIds.keySet().removeIf(e -> !e.isActive());
         for (List<Entity> list : entities.values()) {
             list.removeIf(e -> !e.isActive());
         }
@@ -280,6 +290,7 @@ public final class Game implements GameWorld {
     public void spawn(Entity entity) {
         Objects.requireNonNull(entity, "entity");
         entities.get(entity.kind()).add(entity);
+        viewIds.put(entity, nextViewId++);
         LOG.debug("Spawned {}", entity);
     }
 

@@ -7,8 +7,8 @@ import nangorblast.core.Tile;
 import nangorblast.core.TileReaction;
 
 /**
- * A block that any explosion destroys (F04.2.2). The hidden power-up of F04.2.2 #3 arrives
- * with {@code PowerUpType} in W-05.
+ * A block that any explosion destroys (F04.2.2). What it drops, including the hidden power-up of
+ * F04.2.2 #3, is decided by {@link PowerUpDropSystem} when it breaks.
  */
 public class DestructibleBlock extends Block {
 

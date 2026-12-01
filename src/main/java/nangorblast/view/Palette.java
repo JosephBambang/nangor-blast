@@ -29,6 +29,8 @@ public final class Palette {
     public static final String EXPLOSION = "#FF9F1C";
     public static final String WARNING = "#FFE600";
     public static final String POWERUP = "#4ADE80";
+    /** GUI only: Deeper's face. */
+    public static final String SKIN = "#F2C9A0";
     public static final String HUD_TEXT = "#E6EDF3";
     public static final String HUD_MUTED = "#8B98A9";
     public static final String DANGER = "#FF4D4D";

@@ -1,25 +1,32 @@
 package nangorblast.view.gui;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
+import nangorblast.core.Direction;
 import nangorblast.core.GameSnapshot;
+import nangorblast.core.GameSnapshot.EntityView;
 import nangorblast.core.GameSnapshot.Screen;
 import nangorblast.core.GameState;
+import nangorblast.core.Position;
 import nangorblast.core.SpriteId;
 import nangorblast.view.HudText;
 import nangorblast.view.Palette;
 
 /**
- * Draws a {@link GameSnapshot} on a JavaFX canvas with the DESIGN.md tokens: tiles are 48 px
- * squares, entities are rounded shapes carrying their CLI glyph, so the game reads the same
- * with or without color. Runs on the JavaFX application thread.
+ * Draws a {@link GameSnapshot} on a JavaFX canvas: 48 px tiles with the DESIGN.md colors, drawn
+ * shapes in place of the CLI glyphs, and smooth movement from {@link Animator}. Runs on the
+ * JavaFX application thread.
  */
 final class GuiRenderer {
 
@@ -32,26 +39,68 @@ final class GuiRenderer {
     static final double HUD_HEIGHT = 4 * HUD_LINE + PAD;
     static final double HEIGHT = HUD_HEIGHT + MAP_ROWS * TILE + 2 * PAD + HUD_LINE;
 
-    private static final Font TILE_FONT = Font.font("Monospaced", FontWeight.BOLD, 22);
-    private static final Font HUD_FONT = Font.font("Monospaced", FontWeight.NORMAL, 16);
+    private static final Font HUD_FONT = Font.font("Monospaced", FontWeight.BOLD, 16);
     private static final Font TITLE_FONT = Font.font("Monospaced", FontWeight.BOLD, 36);
     private static final Font SUBTITLE_FONT = Font.font("Monospaced", FontWeight.BOLD, 24);
+    private static final int SNOWFLAKES = 70;
 
-    void draw(GraphicsContext g, GameSnapshot s) {
+    private final Animator animator = new Animator();
+    private final TilePainter tiles = new TilePainter();
+    private final EntityPainter entities = new EntityPainter();
+    private final HudPainter hud = new HudPainter(entities);
+
+    /** Draws one frame; {@code now} is the time of the frame in seconds. */
+    void draw(GraphicsContext g, GameSnapshot s, double now) {
+        animator.update(s, now);
         g.setFill(color(Palette.BACKGROUND));
         g.fillRect(0, 0, WIDTH, HEIGHT);
         g.setTextBaseline(VPos.CENTER);
         switch (s.screen()) {
-            case MAIN_MENU -> drawMainMenu(g, s);
-            case HOW_TO_PLAY -> drawHowToPlay(g, s);
+            case MAIN_MENU -> drawMainMenu(g, s, now);
+            case HOW_TO_PLAY -> drawHowToPlay(g, s, now);
             case GAME, PAUSE, GAME_OVER, MAP_EDITOR -> drawGame(g, s);
         }
     }
 
-    private void drawMainMenu(GraphicsContext g, GameSnapshot s) {
-        double y = HEIGHT / 2 - 150;
+    /** Night sky, mountains, and falling snow behind the menu screens. */
+    private void drawBackdrop(GraphicsContext g, double now) {
+        g.setFill(new LinearGradient(0, 0, 0, HEIGHT, false, CycleMethod.NO_CYCLE,
+                new Stop(0, color(Palette.BACKGROUND)), new Stop(1, color(Palette.FLOOR).brighter())));
+        g.fillRect(0, 0, WIDTH, HEIGHT);
+        mountain(g, 120, 330, 190, 0.55);
+        mountain(g, 560, 380, 250, 0.5);
+        mountain(g, 350, 300, 150, 0.75);
+        g.setFill(color(Palette.PLAYER).deriveColor(0, 1, 1, 0.5));
+        for (int i = 0; i < SNOWFLAKES; i++) {
+            double size = 1.5 + i % 3;
+            double x = (i * 97.3 + Math.sin(now * 0.6 + i) * 14) % WIDTH;
+            double y = (i * 53.7 + now * (18 + 9 * (i % 4))) % HEIGHT;
+            g.fillOval(x, y, size, size);
+        }
+    }
+
+    private void mountain(GraphicsContext g, double peak, double halfWidth, double height, double shade) {
+        double top = HEIGHT - height;
+        g.setFill(color(Palette.WALL).deriveColor(0, 1, shade * 0.7, 1));
+        g.fillPolygon(new double[] {peak - halfWidth, peak, peak + halfWidth}, new double[] {HEIGHT, top, HEIGHT}, 3);
+        g.setFill(color(Palette.ICE).deriveColor(0, 0.5, shade, 0.8));
+        double cap = height * 0.22;
+        double side = halfWidth * 0.22;
+        g.fillPolygon(new double[] {peak - side, peak, peak + side, peak + side / 3, peak, peak - side / 2},
+                new double[] {top + cap, top, top + cap, top + cap * 0.75, top + cap * 1.2, top + cap * 0.75}, 6);
+    }
+
+    private void drawMainMenu(GraphicsContext g, GameSnapshot s, double now) {
+        drawBackdrop(g, now);
+        double y = HEIGHT / 2 - 190;
+        double hop = -Math.abs(Math.sin(now * 3)) * 5;
+        showcase(g, SpriteId.PLAYER, WIDTH / 2 - 220, y - 24 + hop, now);
+        showcase(g, SpriteId.BOSS, WIDTH / 2 + 172, y - 24, now);
+        showcase(g, SpriteId.BOMB_NORMAL, WIDTH / 2 - 24, y - 100, now);
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(TITLE_FONT);
+        g.setFill(color(Palette.BACKGROUND));
+        g.fillText("NANGOR BLAST", WIDTH / 2 + 3, y + 3);
         g.setFill(color(Palette.ICE));
         g.fillText("NANGOR BLAST", WIDTH / 2, y);
         g.setFont(HUD_FONT);
@@ -64,7 +113,13 @@ final class GuiRenderer {
         drawMessage(g, s, y + 165 + s.menuOptions().size() * 40);
     }
 
-    private void drawHowToPlay(GraphicsContext g, GameSnapshot s) {
+    private void showcase(GraphicsContext g, SpriteId sprite, double x, double y, double now) {
+        entities.paint(g, sprite, x, y, new EntityPainter.Pose(Direction.DOWN, false, now, now));
+    }
+
+    private void drawHowToPlay(GraphicsContext g, GameSnapshot s, double now) {
+        drawBackdrop(g, now);
+        panel(g, PAD / 2, PAD / 2, WIDTH - PAD, HEIGHT - PAD);
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(SUBTITLE_FONT);
         g.setFill(color(Palette.ICE));
@@ -84,22 +139,13 @@ final class GuiRenderer {
     }
 
     private void drawGame(GraphicsContext g, GameSnapshot s) {
-        List<String> hud = HudText.header(s);
-        g.setTextAlign(TextAlignment.LEFT);
-        g.setFont(HUD_FONT);
-        double y = PAD + HUD_LINE / 2;
-        for (int i = 0; i < hud.size(); i++) {
-            g.setFill(color(i == 0 && HudText.timeIsLow(s) ? Palette.DANGER : Palette.HUD_TEXT));
-            g.fillText(hud.get(i), PAD, y);
-            y += HUD_LINE;
+        if (s.screen() == Screen.MAP_EDITOR) {
+            drawEditorHeader(g, s);
+        } else {
+            hud.paint(g, s);
         }
-
         double top = HUD_HEIGHT;
-        for (int row = 0; row < s.height(); row++) {
-            for (int col = 0; col < s.width(); col++) {
-                drawCell(g, PAD + col * TILE, top + row * TILE, s.cell(col, row));
-            }
-        }
+        drawMap(g, s, top);
 
         double messageY = top + s.height() * TILE + PAD + HUD_LINE / 2;
         g.setTextAlign(TextAlignment.LEFT);
@@ -114,39 +160,41 @@ final class GuiRenderer {
         }
     }
 
-    private void drawCell(GraphicsContext g, double x, double y, SpriteId sprite) {
-        Palette.Style style = Palette.style(sprite);
-        g.setFill(color(Palette.FLOOR));
-        g.fillRect(x, y, TILE, TILE);
-        g.setFill(color(Palette.BACKGROUND));
-        g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+    private void drawEditorHeader(GraphicsContext g, GameSnapshot s) {
+        g.setTextAlign(TextAlignment.LEFT);
+        g.setFont(HUD_FONT);
+        g.setFill(color(Palette.HUD_TEXT));
+        double y = PAD + HUD_LINE / 2 - 5;
+        for (String line : s.lines()) {
+            g.fillText(line, PAD, y);
+            y += HUD_LINE;
+        }
+    }
 
-        Color fg = color(style.foreground());
-        Color bg = color(style.background());
-        String glyph = String.valueOf(style.glyph());
-        if (sprite.layer() == 0) {
-            // Tiles: square blocks in their token color, the glyph cut out in the background color.
-            if (sprite != SpriteId.FLOOR) {
-                g.setFill(fg);
-                g.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
-                glyph(g, glyph, x, y, color(Palette.BACKGROUND));
+    /** Ground first, then every entity in drawing order. Snapshots without entities draw the top sprites. */
+    private void drawMap(GraphicsContext g, GameSnapshot s, double top) {
+        boolean layered = !s.tiles().isEmpty();
+        for (int row = 0; row < s.height(); row++) {
+            for (int col = 0; col < s.width(); col++) {
+                SpriteId ground = layered ? s.tiles().get(row * s.width() + col) : s.cell(col, row);
+                tiles.paint(g, ground, col, row, PAD + col * TILE, top + row * TILE, animator.clock());
+                if (!layered) {
+                    entities.paint(g, ground, PAD + col * TILE, top + row * TILE, EntityPainter.Pose.still());
+                }
             }
-            return;
         }
-        if (!bg.equals(color(Palette.BACKGROUND))) {
-            // Inverted cell, for example the vulnerable boss.
-            g.setFill(bg);
-            g.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
-            glyph(g, glyph, x, y, fg);
-            return;
+        Set<Position> burning = new HashSet<>();
+        for (EntityView e : s.entities()) {
+            if (e.sprite() == SpriteId.EXPLOSION && !burning.add(e.position())) {
+                continue; // the explosion and its marker share the center tile
+            }
+            EntityPainter.Pose pose = new EntityPainter.Pose(e.direction(), animator.isMoving(e), animator.clock(),
+                    animator.age(e));
+            entities.paint(g, e.sprite(), PAD + animator.x(e) * TILE, top + animator.y(e) * TILE, pose);
         }
-        // Entities and effects: a rounded shape (DESIGN.md: bombs and power-ups may be round).
-        g.setFill(fg.deriveColor(0, 1, 1, 0.22));
-        g.fillRoundRect(x + 5, y + 5, TILE - 10, TILE - 10, 14, 14);
-        g.setStroke(fg);
+        g.setStroke(color(Palette.WALL).brighter());
         g.setLineWidth(2);
-        g.strokeRoundRect(x + 5, y + 5, TILE - 10, TILE - 10, 14, 14);
-        glyph(g, glyph, x, y, fg);
+        g.strokeRoundRect(PAD - 2, top - 2, s.width() * TILE + 4, s.height() * TILE + 4, 6, 6);
     }
 
     /** DESIGN.md editor-cursor: a frame around the highlighted tile. */
@@ -156,11 +204,12 @@ final class GuiRenderer {
         g.strokeRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3);
     }
 
-    private void glyph(GraphicsContext g, String glyph, double x, double y, Color color) {
-        g.setFont(TILE_FONT);
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setFill(color);
-        g.fillText(glyph, x + TILE / 2, y + TILE / 2);
+    private void panel(GraphicsContext g, double x, double y, double w, double h) {
+        g.setFill(color(Palette.BACKGROUND).deriveColor(0, 1, 1, 0.9));
+        g.fillRoundRect(x, y, w, h, 14, 14);
+        g.setStroke(color(Palette.WALL));
+        g.setLineWidth(2);
+        g.strokeRoundRect(x, y, w, h, 14, 14);
     }
 
     private void drawOverlay(GraphicsContext g, GameSnapshot s, double top) {
@@ -168,11 +217,9 @@ final class GuiRenderer {
         double h = 90 + s.lines().size() * HUD_LINE + s.menuOptions().size() * 40;
         double x = (WIDTH - w) / 2;
         double y = top + (MAP_ROWS * TILE - h) / 2;
-        g.setFill(color(Palette.BACKGROUND).deriveColor(0, 1, 1, 0.94));
-        g.fillRoundRect(x, y, w, h, 8, 8);
-        g.setStroke(color(Palette.HUD_MUTED));
-        g.setLineWidth(2);
-        g.strokeRoundRect(x, y, w, h, 8, 8);
+        g.setFill(color(Palette.BACKGROUND).deriveColor(0, 1, 1, 0.55)); // dims the frozen game
+        g.fillRect(PAD, top, s.width() * TILE, s.height() * TILE);
+        panel(g, x, y, w, h);
 
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(SUBTITLE_FONT);
@@ -196,7 +243,7 @@ final class GuiRenderer {
             double rowY = y + i * 40;
             if (i == s.selectedOption()) {
                 g.setFill(color(Palette.HUD_TEXT));
-                g.fillRoundRect(WIDTH / 2 - 120, rowY - 16, 240, 32, 4, 4);
+                g.fillRoundRect(WIDTH / 2 - 120, rowY - 16, 240, 32, 10, 10);
                 g.setFill(color(Palette.BACKGROUND));
             } else {
                 g.setFill(color(Palette.HUD_MUTED));

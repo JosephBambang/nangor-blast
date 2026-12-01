@@ -75,6 +75,9 @@ class GuiRendererTest {
         session.handle(InputEvent.of('2'));
         save("2-how-to-play", draw(session.snapshot()));
         session.handle(InputEvent.of(InputEvent.Key.ESCAPE));
+        session.handle(InputEvent.of('3'));
+        save("6-map-maker", draw(session.snapshot()));
+        session.handle(InputEvent.of(InputEvent.Key.ESCAPE));
         session.handle(InputEvent.of('1'));
         save("3-game", draw(session.snapshot()));
         session.handle(InputEvent.of('p'));

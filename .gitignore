@@ -7,6 +7,9 @@ build/
 logs/
 *.log
 
+# Maps saved in the Map Maker (B-03)
+config/custom-*.map
+
 # IDEs and OS
 .idea/
 *.iml

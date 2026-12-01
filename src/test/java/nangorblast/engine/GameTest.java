@@ -18,7 +18,7 @@ import nangorblast.core.Rules;
 import nangorblast.core.SpriteId;
 import nangorblast.core.event.Events;
 import nangorblast.engine.stub.StubEnemy;
-import nangorblast.engine.stub.StubTile;
+import nangorblast.core.fake.FakeTile;
 import nangorblast.input.Commands;
 import nangorblast.core.Direction;
 
@@ -138,12 +138,12 @@ class GameTest {
         Position block = new Position(2, 2);
         assertFalse(game.isWalkable(block));
         game.destroyBlock(block);
-        assertEquals(StubTile.FLOOR, game.tileAt(block));
+        assertEquals(FakeTile.FLOOR, game.tileAt(block));
         assertTrue(game.isWalkable(block));
         assertEquals(1, destroyed.size());
 
         game.destroyBlock(new Position(0, 0)); // a wall is not destroyed
-        assertEquals(StubTile.WALL, game.tileAt(new Position(0, 0)));
+        assertEquals(FakeTile.WALL, game.tileAt(new Position(0, 0)));
         assertEquals(1, destroyed.size());
     }
 

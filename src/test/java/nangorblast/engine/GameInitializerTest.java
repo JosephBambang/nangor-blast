@@ -31,7 +31,7 @@ class GameInitializerTest {
         GameModules base = Wiring.defaultModules();
         GameSystem probe = world -> installed.add("installed with " + world.players().size() + " player");
         GameModules modules = new GameModules(base.mapLoader(), base.mapValidator(), base.playerFactory(),
-                base.enemyFactory(), List.of(probe));
+                base.enemyFactory(), List.of(probe), base.mapDesigner());
 
         Game game = new GameInitializer(modules, 1, 1).newGame(TestSupport.WHITE_GLACIER);
 

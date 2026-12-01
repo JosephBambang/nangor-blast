@@ -1,6 +1,6 @@
 # PRD: Nangor Blast
 
-> **Status** Draft v2 · **Author** Taufiq Muhammad Arif (lead) · **Last updated** 22 November 2026
+> **Status** Draft v2 · **Author** Taufiq Muhammad Arif (lead) · **Last updated** 1 December 2026
 > **Source** `doc/IF2010_Spesifikasi_Tugas_Besar.md` (spec v1.2, revisions of 14 and 15 November 2026). Where this PRD and the spec disagree, the spec wins.
 
 ## 1. Problem Statement
@@ -153,9 +153,8 @@ As a player, I want to pause and restart so that I control the session.
 | 2 | Does one simulation thread plus input and render threads satisfy the concurrency requirement? | Asistensi 2 | 3 Dec |
 | 3 | Do Normal Enemies and Hatchlings slide on Ice Tiles? The spec names only the player. | Asistensi 2. Proposed default until then, awaiting Taufiq's confirmation: ice affects the player only | 3 Dec |
 | 4 | Must Hatchlings be defeated to win? | Asistensi 2. Proposed default until then, awaiting Taufiq's confirmation: Hatchlings are not `requiredForWin` | 3 Dec |
-| 5 | How is the guaranteed Remote Detonator placed: a fixed tile or a forced drop? | Vinandiar | 26 Nov |
 | 6 | Is the Reinforced Block required on a map that does not contain one? It is built anyway for the Map Maker. | Asistensi 2 | 3 Dec |
-| 7 | Base speeds for player, enemies, and Mantis; final key bindings | Team | 28 Nov (with P-01) |
+| 7 | Base speeds for player, enemies, and Mantis; final key bindings | Team. Proposed values in the code, awaiting Taufiq's confirmation: player 4 tiles/s, Normal Enemy 2 tiles/s, kicked bomb 8 tiles/s | 3 Dec |
 | 9 | Do Hatchlings give 100 points each? Mantis can summon them repeatedly, so the score could be farmed. The engine awards each enemy's own `scoreValue`, so the enemy stream decides. | Asistensi 2. Arion proposed 0 points on 29 Nov and the code uses it, awaiting Taufiq's confirmation. F05.3.5 calls a Hatchling a Normal Enemy and F08.1 gives a Normal Enemy 100 points, so a literal reading gives 100 | 3 Dec |
 | 10 | What is Mantis's "batas area pertarungan" (F05.3.1 rule 6) and the "dinding arena" path for Wall Crawl? The map marks only the boss spawn `B`. | Asistensi 2. Arion proposed columns 6 to 13 and rows 6 to 9 on 29 Nov and the code uses it, awaiting Taufiq's confirmation. The code also starts the fight when a player enters that area, and Wall Crawl takes the shortest path to a tile next to a wall or the area edge | 3 Dec |
 | 11 | On Windows cmd and PowerShell, Lanterna opens its own terminal-emulator window instead of using the console (Linux and macOS use the real terminal). Does this count as a CLI game? | Asistensi 2 | 3 Dec |
@@ -169,3 +168,5 @@ Pending: Taufiq records any answers given at Asistensi 1 and closes the matching
 | 22 Nov 2026 | Spec v1.2 adopted: F02.3 bomb rules added to US-03 and FR-02; Pedoman 8 added as the explainability requirement. |
 | 22 Nov 2026 | Decision 8 resolved: documents live in `doc/` as the spec names it, and `README.md` sits at the repository root. |
 | 22 Nov 2026 | Schedule re-planned (option C in `WORKFLOW.md`): feature freeze moved to 30 Nov; every bonus stays in scope. |
+| 1 Dec 2026 | Decision 5 resolved by Taufiq: in every game one random reachable Destructible Block hides a Remote Detonator; every other block drops with the 30% chance of F06.3 #7. A map without a reachable Destructible Block needs a placed `r`. |
+| 1 Dec 2026 | Main menu: Map Maker (B03) is option 3 and Exit is option 4. |

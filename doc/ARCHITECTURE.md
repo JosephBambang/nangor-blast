@@ -1,6 +1,6 @@
 # Architecture: Nangor Blast
 
-Technical plan derived from `PRD.md`. The lead's stream (C-01 to C-07, and the B-01 code) is implemented. The other streams run as stubs in `nangorblast.engine.stub` until their tasks land. Class names follow `CLASS-DIAGRAM.md`. Task IDs are reused in `TODO.md`.
+Technical plan derived from `PRD.md`. Every stream is implemented; on 1 Dec the lead took over the open tasks of Player & Arsenal and World & Editor under the fallback rule in `WORKFLOW.md`. Class names follow `CLASS-DIAGRAM.md`. Task IDs are reused in `TODO.md`.
 
 ## Technical Stack
 
@@ -12,7 +12,7 @@ Technical plan derived from `PRD.md`. The lead's stream (C-01 to C-07, and the B
 | Terminal I/O | Lanterna 3.1.5 | Done. Lanterna has no native Windows console backend: on Windows it opens its own terminal-emulator window; on Linux and macOS it uses the real terminal |
 | GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Runs on the lead's laptop (22 Nov); `GuiRendererTest` draws every screen off-screen. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9; the launcher and the test JVM both pass `--enable-native-access=ALL-UNNAMED` |
 | Logging | SLF4J 2.0.17 and Logback 1.5.38, file appender only (`logs/nangor-blast.log`) | Done |
-| Tests | JUnit 6.0.3 (Jupiter API) | Done; 78 tests pass on 22 Nov |
+| Tests | JUnit 6.0.3 (Jupiter API) | Done; 306 tests pass on 1 Dec |
 | Hosting | GitHub `JosephBambang/nangor-blast` | Exists; must be public by 4 Dec |
 
 No other dependency is added without the lead's approval.
@@ -33,7 +33,6 @@ src/
     Main.java    # Entry point: --gui, --terminal auto|text|window, --config FILE
     core/        # Shared contracts only. Owner: Taufiq. Frozen after Phase 0.
     engine/      # Game loop, threads, state machine, init, score, timer. Owner: Taufiq.
-    engine/stub/ # Placeholders for other streams; delete each when its stream lands.
     input/       # Key bindings to Command objects. Owner: Taufiq.
     view/        # Palette and HUD text shared by both views. Owner: Taufiq.
     view/cli/    # Lanterna renderer and screens. Owner: Taufiq.
@@ -61,23 +60,23 @@ input (keys) ──Command──▶ engine (controller) ──mutates──▶ m
 
 ### Packages and ownership
 
-Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/test/java/`. Classes marked planned are drawn in `CLASS-DIAGRAM.md` diagrams 4 to 6.
+Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/test/java/`. Every class is drawn in `CLASS-DIAGRAM.md`.
 
 | Package | Owner | Classes |
 | --- | --- | --- |
-| `core` | Taufiq | Shared contracts only: `Position`, `Direction`, `Grid<T>`, `Entity`, `EntityKind`, `SpriteId`, `Tile`, `TileReaction`, `MoveEffect`, `DamageSource`, `DamageKind`, `BombType`, `PlayerAgent`, `PowerUpReceiver`, `Hostile`, `Collectible`, `GameWorld`, `GameEvent`, `EventBus`, `Events`, `Command`, `InputEvent`, `InputSource`, `View`, `GameSnapshot`, `GameState`, `Rules`, `MapData`, `MapLoader`, `MapValidator`, `PlayerFactory`, `EnemyFactory`, `GameSystem`, `NangorBlastException` and its three subclasses. |
-| `engine` | Taufiq | `Game` (implements `GameWorld`), `GameLoop`, `Runner`, `GameSession`, `SessionState`, `MenuState` and the screens in `States`, `GameInitializer`, `GameModules`, `Wiring`, `ScoreKeeper`, `GameTimer`, `EndCondition`, `SnapshotBuilder`, `GameConfig`, `EventLogger`; stubs in `engine.stub`. |
+| `core` | Taufiq | Shared contracts only: `Position`, `Direction`, `Grid<T>`, `Entity`, `EntityKind`, `SpriteId`, `Tile`, `TileReaction`, `MoveEffect`, `DamageSource`, `DamageKind`, `BombType`, `PlayerAgent`, `PowerUpReceiver`, `Hostile`, `Collectible`, `GameWorld`, `GameEvent`, `EventBus`, `Events`, `Command`, `InputEvent`, `InputSource`, `View`, `GameSnapshot`, `GameState`, `Rules`, `MapData`, `MapLoader`, `MapValidator`, `MapDesigner`, `PlayerFactory`, `EnemyFactory`, `GameSystem`, `NangorBlastException` and its three subclasses. |
+| `engine` | Taufiq | `Game` (implements `GameWorld`), `GameLoop`, `Runner`, `GameSession`, `SessionState`, `MenuState` and the screens in `States`, `MapMaker`, `GameInitializer`, `GameModules`, `Wiring`, `ScoreKeeper`, `GameTimer`, `EndCondition`, `SnapshotBuilder`, `GameConfig`, `EventLogger`. |
 | `input` | Taufiq | `KeyBindings`, `Commands` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`), `Action`. |
 | `view` | Taufiq | `Palette` (glyphs and colors from `DESIGN.md`) and `HudText`, shared by both views. |
 | `view.cli` | Taufiq | `CliView`, `CliRenderer`: map, HUD, menu, how-to-play, pause, and end screens. |
-| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`. |
-| `player` | Arthuro | Planned: `Player`, `DefaultPlayerFactory`. |
-| `bomb` | Arthuro | Planned: `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory`, `Explosion`; Bomb Kick is `Bomb.kick(Direction)`. |
+| `view.gui` | Taufiq | `GuiLauncher`, `GuiRenderer`, `HeldKeys`. |
+| `player` | Arthuro; written by Taufiq | `Player`, `DefaultPlayerFactory` (P-01, P-02). |
+| `bomb` | Arthuro; written by Taufiq | `Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`, `BombFactory` (A-01 to A-03); `Explosion`, `BlastMarker` (A-04); Bomb Kick is `Bomb.kick(Direction)` (B-02). |
 | `enemy` | Arion | `Enemy`, `NormalEnemy`, `EnemyBehavior`, `PatrolBehavior`, `DefaultEnemyFactory` (E-01); `ChaseBehavior`, `ChaseState` (E-02); `BossEnemy`, `AttackPhase`, `AttackPattern`, `Mantis`, `Arena`, `AttackMarker` (E-03); `ScytheSwipe`, `JumpSlam` (E-04); `Spiderling`, `Hatchling`, `WallCrawl` (E-05). |
-| `world` | Vinandiar | `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` (W-03). Planned: `IceTile`, `TileFactory`, `TextMapLoader`, `MapRulesValidator`, `PowerUp`, `PowerUpType`, `PowerUpDropSystem`. |
-| `editor` | Vinandiar | Planned: `MapEditor`, `MapWriter`. |
+| `world` | Vinandiar; W-01, W-02, W-04, W-05 written by Taufiq | `FloorTile`, `ExitTile`, `Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock` (W-03); `TextMapLoader`, `TileFactory` (W-01); `MapRulesValidator`, `Reachability` (W-02); `IceTile` (W-04); `PowerUp`, `PowerUpType`, `PowerUpDropSystem` (W-05). |
+| `editor` | Vinandiar; written by Taufiq | `MapEditor`, `MapWriter` (B-03). |
 
-A stream package imports `nangorblast.core` and its own package, nothing else. Only `engine` wires concrete classes together. This lets four people work without waiting on each other; the one shared dependency is `core`, which was written first and is now frozen.
+A stream imports `nangorblast.core` and its own packages, nothing else. Two streams have two packages, with one import direction each: `player` uses `bomb`, and `editor` uses `world`. Only `engine` wires concrete classes together. This lets four people work without waiting on each other; the one shared dependency is `core`, which was written first and is now frozen.
 
 ### Threading model
 
@@ -92,9 +91,9 @@ A stream package imports `nangorblast.core` and its own package, nothing else. O
 - Each tick ends by publishing a new immutable `GameSnapshot`.
 - `PAUSED` stops the tick's time advance. Fuses, cooldowns, and the timer all run on tick delta time, so they freeze together.
 - At most 32 keys are handled per tick, so an input flood delays keys but never stalls the simulation.
-- Chain explosions are resolved with a work queue and a visited set inside one tick, which bounds the chain (A-04).
+- Chain explosions are resolved with a work queue inside one tick (`Bomb.detonateAll`, A-04). An exploded bomb is inactive and skipped, so the chain has at most one explosion per bomb. All areas are measured before any block breaks.
 - Tick rate and render rate come from `config/game.properties` (30 ticks/s, 20 frames/s).
-- In the GUI, the JavaFX application thread does the `input` and `render` jobs; `game-loop` is unchanged.
+- In the GUI, the JavaFX application thread does the `input` and `render` jobs; `game-loop` is unchanged. `HeldKeys` sends every held movement key on each frame, so two players can move at once (B04). A terminal reports only the last held key, so co-op is best played with `make run-gui`.
 - Pending: Asistensi 2 confirms that this model meets the course's concurrency requirement (PRD pending #2).
 
 ### Cross-stream interaction
@@ -108,7 +107,7 @@ Streams never call each other. They interact in four ways:
 
 The engine owns these rules, so no stream needs to: entities update in `EntityKind` order (F09.3); after the updates, a player sharing a tile with a `Hostile` that `dealsContactDamage()` is hit with an `ENEMY_CONTACT` source, and a `Collectible` on a player's tile is collected (F06.3 #1, #3); inactive entities are removed; then the end check runs (F09.4).
 
-Each stream plugs in through one `core` factory interface, wired in `engine.Wiring`: `MapLoader` and `MapValidator` (world: `TextMapLoader`, `MapRulesValidator`), `PlayerFactory` (player: `DefaultPlayerFactory`), `EnemyFactory` (enemy: `DefaultEnemyFactory`), and any number of `GameSystem`s that subscribe to events when a game starts (world: `PowerUpDropSystem`).
+Each stream plugs in through one `core` factory interface, wired in `engine.Wiring`: `MapLoader` and `MapValidator` (world: `TextMapLoader`, `MapRulesValidator`), `PlayerFactory` (player: `DefaultPlayerFactory`), `EnemyFactory` (enemy: `DefaultEnemyFactory`), `MapDesigner` (editor: `MapEditor`), and any number of `GameSystem`s that subscribe to events when a game starts (world: `PowerUpDropSystem`).
 
 Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block classes; `IceTile` returns `MoveEffect.SLIDE` from `Tile.onEnter` instead of touching `Player`; a `PumpedBomb` explosion returns `breaksReinforced() == true` and `bossDamage() == 2` from `DamageSource`.
 
@@ -116,18 +115,18 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 
 ### Class diagram
 
-`CLASS-DIAGRAM.md` holds the class diagrams and is the source for every class name in the project documents: a package overview, the `core` contracts, the engine and views as implemented, and one diagram per stream with planned classes marked. Each owner updates their own diagram when their classes change; the final version goes into the buklet.
+`CLASS-DIAGRAM.md` holds the class diagrams and is the source for every class name in the project documents: a package overview, the `core` contracts, the engine and views, and one diagram per stream. Each owner updates their own diagram when their classes change; the final version goes into the buklet.
 
 ### Required concepts
 
 | Concept | Implemented | Planned (task) |
 | --- | --- | --- |
-| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException`; `Block` to `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`; `Entity` to `Enemy` to `NormalEnemy` to `Hatchling`; `Enemy` to `BossEnemy` to `Mantis` | `Bomb` to three bombs (A-01 to A-03) |
-| Abstract class or interface | Abstract: `Entity`, `MenuState`, `Block`, `Enemy`, `BossEnemy`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, `EnemyBehavior`, `AttackPattern`, the factories | Abstract `Bomb` |
-| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command; `Tile.onExplosion` and `afterDestroyed` per tile and block; `EnemyBehavior.nextMove` per behavior (`PatrolBehavior`, `ChaseBehavior`); `AttackPattern.execute` per attack | `Tile.onEnter` for `IceTile` (W-04); `DamageSource.bossDamage` and `breaksReinforced` per bomb (A-02) |
+| Inheritance | `MenuState` to `MainMenu`, `Paused`, `GameOver`; `NangorBlastException` to `MapLoadException`, `InvalidMapException`, `InvalidConfigException`; `Block` to `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`; `Entity` to `Enemy` to `NormalEnemy` to `Hatchling`; `Enemy` to `BossEnemy` to `Mantis`; `Bomb` to `NormalBomb`, `PumpedBomb`, `RemoteBomb` | None |
+| Abstract class or interface | Abstract: `Entity`, `MenuState`, `Block`, `Enemy`, `BossEnemy`, `Bomb`. Interfaces: `Tile`, `Command`, `View`, `InputSource`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `SessionState`, `EnemyBehavior`, `AttackPattern`, `MapDesigner`, the factories | None |
+| Polymorphism | `Entity.update`, `blocks`, `onHit`, `sprite`; `SessionState.handle` per screen; `Command.execute` per command; `Tile.onExplosion` and `afterDestroyed` per tile and block; `EnemyBehavior.nextMove` per behavior (`PatrolBehavior`, `ChaseBehavior`); `AttackPattern.execute` per attack; `Tile.onEnter` for `IceTile`; `Bomb.bossDamage`, `breaksReinforced`, and `answersDetonator` per bomb | None |
 | Generics | `Grid<T>`; `EventBus.subscribe(Class<E>, Listener<? super E>)` with `E extends GameEvent`; `Optional<PlayerAgent>` role queries | None |
-| Exceptions | `MapLoadException` (I/O, bad symbol), `InvalidMapException` (fails F00.3), `InvalidConfigException` (bad `config/game.properties`), all under `NangorBlastException` | Thrown by `TextMapLoader` and `MapRulesValidator` (W-01, W-02) |
-| Collections | `EnumMap<EntityKind, List<Entity>>` in `Game`; `ConcurrentLinkedQueue<InputEvent>`; `Map<InputEvent, Binding>` in `KeyBindings`; `ArrayDeque` and `HashSet<Position>` BFS in `Game.nearestFreeTile`; `List<Position>` patrol path in `PatrolBehavior`; `ArrayDeque` and `HashMap<Position, Direction>` BFS in `ChaseBehavior.firstStepTo`; `Set<Integer>` in `DefaultEnemyFactory`; `List<AttackPattern>` and `Deque<Position>` in `BossEnemy`; `Set<Long>` in `Enemy` | `Deque` for chain explosions (A-04) |
+| Exceptions | `MapLoadException` (I/O, bad symbol), `InvalidMapException` (fails F00.3), `InvalidConfigException` (bad `config/game.properties`), all under `NangorBlastException`; thrown by `TextMapLoader`, `MapRulesValidator`, `MapEditor`, and `GameConfig` | None |
+| Collections | `EnumMap<EntityKind, List<Entity>>` in `Game`; `ConcurrentLinkedQueue<InputEvent>`; `Map<InputEvent, Binding>` in `KeyBindings`; `ArrayDeque` and `HashSet<Position>` BFS in `Game.nearestFreeTile`; `List<Position>` patrol path in `PatrolBehavior`; `ArrayDeque` and `HashMap<Position, Direction>` BFS in `ChaseBehavior.firstStepTo`; `Set<Integer>` in `DefaultEnemyFactory`; `List<AttackPattern>` and `Deque<Position>` in `BossEnemy`; `Set<Long>` in `Enemy` and `Player`; `Deque<Bomb>` in `Bomb.detonateAll`; `EnumMap<BombType, BiFunction>` in `BombFactory`; `Map<Character, Function>` in `TileFactory` | None |
 | Concurrency | Named threads `input`, `game-loop`, `render`; `ConcurrentLinkedQueue`, `AtomicReference<GameSnapshot>`, `ScheduledExecutorService`, `CountDownLatch`, `volatile` stop flag (`GameLoop`, `Runner`) | None |
 
 ### Design patterns
@@ -135,20 +134,20 @@ Examples: `Explosion` asks each `Tile` how it reacts instead of knowing block cl
 | Pattern | Use | Implemented | Planned (task) |
 | --- | --- | --- | --- |
 | MVC | Overall structure; makes CLI and GUI swappable | Model `Game`; controller `GameSession` and `GameLoop`; views `CliView` and `GuiLauncher`, both reading `GameSnapshot` | None |
-| State | Screens and `GameState` transitions; boss attack cycle `IDLE`, `WARNING`, `ATTACKING`, `COOLDOWN` | `SessionState`, `MenuState`, `States` (`MainMenu`, `HowToPlay`, `Playing`, `Paused`, `GameOver`); `BossEnemy` with `AttackPhase` | None |
+| State | Screens and `GameState` transitions; boss attack cycle `IDLE`, `WARNING`, `ATTACKING`, `COOLDOWN` | `SessionState`, `MenuState`, `States` (`MainMenu`, `HowToPlay`, `Playing`, `Paused`, `GameOver`), `MapMaker`; `BossEnemy` with `AttackPhase` | None |
 | Strategy | Enemy movement and Mantis attacks | `EnemyBehavior` with `PatrolBehavior` and `ChaseBehavior`, held by `NormalEnemy`; `AttackPattern` with `ScytheSwipe`, `JumpSlam`, `Spiderling`, and `WallCrawl`, held by `BossEnemy` | None |
-| Factory | Stream factories behind `core` interfaces; tiles from map symbols; bombs from the selected `BombType` | `PlayerFactory`, `EnemyFactory`, `MapLoader` wired in `Wiring`; `DefaultEnemyFactory` builds the five Normal Enemies and Mantis | `TileFactory` (W-01), `BombFactory` (A-01) |
-| Observer | `EventBus` decouples score, logging, and power-up drops from game logic | `EventBus`, `ScoreKeeper`, `EventLogger` | `PowerUpDropSystem` (W-05) |
+| Factory | Stream factories behind `core` interfaces; tiles from map symbols; bombs from the selected `BombType` | `PlayerFactory`, `EnemyFactory`, `MapLoader` wired in `Wiring`; `DefaultEnemyFactory` builds the five Normal Enemies and Mantis; `DefaultPlayerFactory` builds the players; `TileFactory` and `BombFactory` build tiles and bombs | None |
+| Observer | `EventBus` decouples score, logging, and power-up drops from game logic | `EventBus`, `ScoreKeeper`, `EventLogger`, `PowerUpDropSystem` | None |
 | Command | Each input becomes a `Command` carrying a player ID; enables remapping and two-player keymaps | `Command`, `Move`, `PlaceBomb`, `SelectBomb`, `Detonate`, `KeyBindings`, executed in `Game.execute` | None |
 
-On 28 Nov all six patterns are in the code: MVC, State, Factory, Observer, and Command since 22 Nov, and Strategy since E-01 (25 Nov). The reasons below are the B-05 write-up for the buklet; the final audit after I-02 checks them against the merged code.
+All six patterns are in the code, and on 1 Dec every class named in the table above exists and has the stated role (B-05 audit). The reasons below are the B-05 write-up for the buklet.
 
 | Pattern | Problem in this game | Why this pattern solves it |
 | --- | --- | --- |
 | MVC | The spec requires a terminal game and the group builds a JavaFX view (B01) on the same rules. | `Game` knows nothing about Lanterna or JavaFX. Both views draw the same immutable `GameSnapshot`, so the GUI was added without touching a game rule, and `CliRendererTest` and `GuiRendererTest` check each view on its own. |
 | State | The program switches between the menu, How to Play, playing, pause, and game over (F09.1, F09.2, F09.5), and each screen reads keys differently. | Each screen is one `SessionState`; `GameSession` forwards every key and tick to the current state. A pause key in `Playing` and a `1` in `MainMenu` never meet in one `if` chain, and adding a screen is one new class. The boss cycle (`AttackPhase`) uses the same idea for warning, attack, and cooldown. |
 | Strategy | Normal Enemies patrol or chase (F05.2) and Mantis has four attacks with phase changes (F05.3.5). | `NormalEnemy` holds an `EnemyBehavior` and `BossEnemy` holds a list of `AttackPattern`s, so a behavior or an attack is a class that can be tested alone and swapped without editing the enemy. |
-| Factory | `engine` must create players, enemies, tiles, and bombs that live in other streams' packages, but streams may import only `core`. | `engine` asks `PlayerFactory`, `EnemyFactory`, and `MapLoader` (wired once in `Wiring`) for objects; `TileFactory` maps a map symbol to a `Tile`, and `BombFactory` maps a `BombType` to a `Bomb`. Replacing a stub with the real stream is one line in `Wiring`. |
+| Factory | `engine` must create players, enemies, tiles, and bombs that live in other streams' packages, but streams may import only `core`. | `engine` asks `PlayerFactory`, `EnemyFactory`, and `MapLoader` (wired once in `Wiring`) for objects; `TileFactory` maps a map symbol to a `Tile`, and `BombFactory` maps a `BombType` to a `Bomb`. Replacing an implementation is one line in `Wiring`. |
 | Observer | Score (F08), the event log, and power-up drops (F06.3 #7) react to things that happen in other streams: an enemy dies, a block breaks. | Streams publish `GameEvent`s on the `EventBus`; `ScoreKeeper`, `EventLogger`, and `PowerUpDropSystem` subscribe. The bomb code never calls the score code, so neither depends on the other. |
 | Command | Keys must be remappable from `config/game.properties`, two players need separate keymaps (B04), and only the `game-loop` thread may change the game. | `KeyBindings` turns a key into a `Command` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`) carrying a player ID; the `game-loop` thread executes it on that player. Input code never touches game state, which is what makes the threading model lock-free. |
 

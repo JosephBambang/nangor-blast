@@ -1,13 +1,11 @@
 # Class Diagram: Nangor Blast
 
-IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 29 Nov 2026
+IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Milestone 1 · Last updated 1 Dec 2026
 
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
-- Diagrams 2 and 3 are implemented and drawn from the code.
-- Diagram 4 and part of diagram 6 are planned: each planned class shows its stereotype plus `planned`. Names may change while the streams are built, and the final diagram goes into the buklet.
-- Diagram 5 is implemented (E-01 to E-05, 25 to 29 Nov) and drawn from the code.
-- Diagram 6 is partly implemented: `FloorTile`, `ExitTile`, `Block`, and its three subclasses are in the code since W-03 (25 Nov) and are drawn from it, without the `planned` stereotype.
+- Every diagram is implemented and drawn from the code. Diagrams 4 and 6 were completed on 1 Dec.
+- `core` gained `MapDesigner` and `GameSnapshot.Screen.MAP_EDITOR` on 1 Dec for the Map Maker (B-03); no existing contract changed.
 
 ## Legend
 
@@ -19,7 +17,6 @@ Structure of the objects in the game. Root package `nangorblast`; source in `src
 | `A --> B` | A uses B |
 | `A ..> B` | A creates or depends on B |
 | `<<interface>>`, `<<abstract>>`, `<<enumeration>>`, `<<record>>` | Kind of type |
-| `planned` | Not implemented yet |
 | `+` public, `#` protected, `-` private | Visibility |
 
 ## 1. Overview: packages and MVC
@@ -235,6 +232,19 @@ classDiagram
         +install(GameWorld)
     }
 
+    class MapDesigner {
+        <<interface>>
+        +brushes() List~Brush~
+        +width() int
+        +height() int
+        +spriteAt(Position) SpriteId
+        +place(Position, char)
+        +clear()
+        +validate() List~String~
+        +load(Path)
+        +save(Path)
+    }
+
     class EventBus {
         -List~Subscription~ subscriptions
         +subscribe(Class~E~, Listener~E~)
@@ -423,6 +433,7 @@ classDiagram
         +screen() Screen
         +handle(GameSession, InputEvent)
         +tick(GameSession, double)
+        +mapView(GameSession) MapView
     }
     class MenuState {
         <<abstract>>
@@ -438,6 +449,14 @@ classDiagram
     }
     SessionState <|.. MenuState
     SessionState <|.. HowToPlay
+    class MapMaker {
+        -MapDesigner designer
+        -Path folder
+        -Position cursor
+        -int brush
+        -int slot
+    }
+    SessionState <|.. MapMaker
     SessionState <|.. Playing
     MenuState <|-- MainMenu
     MenuState <|-- Paused
@@ -454,6 +473,7 @@ classDiagram
         +PlayerFactory playerFactory
         +EnemyFactory enemyFactory
         +List~GameSystem~ systems
+        +MapDesigner mapDesigner
     }
     class Wiring {
         +defaultModules()$ GameModules
@@ -528,6 +548,10 @@ classDiagram
         +launch(GameLoop, GameConfig)$
     }
     class GuiRenderer
+    class HeldKeys {
+        -Map~KeyCode, InputEvent~ down
+        +movement() Collection~InputEvent~
+    }
     class Palette {
         +style(SpriteId)$ Style
     }
@@ -535,6 +559,7 @@ classDiagram
     InputSource <|.. CliView
     CliView o-- "1" CliRenderer
     GuiLauncher o-- "1" GuiRenderer
+    GuiLauncher o-- "1" HeldKeys
     CliRenderer ..> Palette
     GuiRenderer ..> Palette
 
@@ -556,9 +581,9 @@ classDiagram
     GuiLauncher --> GameLoop
 ```
 
-`engine.stub` holds placeholders (`StubPlayer`, `StubEnemy`, `StubTile`, `StubMapLoader`, `StubMapValidator`) so the game runs before the other streams land. Each is deleted when its stream replaces it in `Wiring`.
+The placeholders of `engine.stub` were deleted on 1 Dec, when `Wiring` switched to the real streams. `StubEnemy` remains in the test sources for `GameTest` and `CoopTest`.
 
-## 4. Player & Arsenal: Arthuro (planned)
+## 4. Player & Arsenal (implemented by Taufiq, stream of Arthuro)
 
 ```mermaid
 classDiagram
@@ -578,69 +603,88 @@ classDiagram
     }
 
     class Player {
-        <<planned>>
+        +double BASE_SPEED = 4.0$
         -int playerId
+        -Position spawn
         -Direction direction
         -int lives
         -int bombCapacity
-        -int activeBombs
         -int blastRange
         -double speed
-        -boolean invulnerable
-        -double invulnerableTimer
         -boolean remoteUnlocked
         -BombType selectedBomb
-        -Position spawn
+        -double invulnerableTimer
+        -double moveCooldown
+        -boolean sliding
+        -List~Bomb~ bombs
+        -Set~Long~ damagedBy
         +requestMove(Direction, GameWorld)
         +placeBomb(GameWorld)
+        +selectBomb(BombType)
         +detonateRemote(GameWorld)
+        +activeBombs() int
         +onHit(DamageSource, GameWorld)
+        -slide(GameWorld)
         -respawn(GameWorld)
     }
     class DefaultPlayerFactory {
-        <<planned>>
+        -BombFactory bombs
+        +createPlayer(int, Position) PlayerAgent
     }
     Entity <|-- Player
     PlayerAgent <|.. Player
     PlayerFactory <|.. DefaultPlayerFactory
     DefaultPlayerFactory ..> Player : creates
+    Player --> BombFactory
 
     class Bomb {
-        <<abstract · planned>>
+        <<abstract>>
+        +double KICK_SPEED = 8.0$
         #BombType type
         #PlayerAgent owner
         #double fuseTime
         #int blastRange
+        -Explosion explosion
+        -Direction rolling
         +detonate(GameWorld)
+        +detonateAll(Collection~Bomb~, GameWorld)$
+        +at(Position, GameWorld)$ Optional~Bomb~
         +kick(Direction)
+        +isFinished() boolean
+        +answersDetonator() boolean
         #bossDamage()* int
         #breaksReinforced()* boolean
     }
     class NormalBomb {
-        <<planned>>
-        fuse 3 s
+        +double FUSE_SECONDS = 3.0$
     }
     class PumpedBomb {
-        <<planned>>
-        fuse 4.5 s, range +2 max 7
+        +double FUSE_SECONDS = 4.5$
+        +int EXTRA_RANGE = 2$
+        +int MAX_RANGE = 7$
+        +int BOSS_DAMAGE = 2$
     }
     class RemoteBomb {
-        <<planned>>
         no fuse
+        +answersDetonator() boolean
     }
     class BombFactory {
-        <<planned>>
-        +create(BombType, PlayerAgent, Position)$ Bomb
+        -Map~BombType, BiFunction~ makers
+        +create(BombType, PlayerAgent, Position) Bomb
     }
     class Explosion {
-        <<planned>>
+        +double DURATION_SECONDS = 0.5$
         -int blastRange
         -double duration
         -PlayerAgent owner
-        -long activationId
+        -DamageSource source
         -Set~Position~ area
-        +spread(GameWorld)
+        -List~Position~ brokenBlocks
+        ~spread(GameWorld)
+        ~destroyBlocks(GameWorld)
+        ~damage(GameWorld)
     }
+    class BlastMarker
 
     Entity <|-- Bomb
     Bomb <|-- NormalBomb
@@ -648,13 +692,16 @@ classDiagram
     Bomb <|-- RemoteBomb
     BombFactory ..> Bomb : creates
     Entity <|-- Explosion
-    DamageSource <|.. Explosion
+    Entity <|-- BlastMarker
+    Explosion o-- "1" DamageSource
+    Explosion o-- "1..*" BlastMarker : one per tile
     Bomb ..> Explosion : produces 1
     Player "1" o-- "0..3" Bomb : active bombs
 ```
 
+- `Explosion` holds a `DamageSource` because `Entity.kind()` and `DamageSource.kind()` have different return types, so one class cannot have both.
 - Bomb Kick (B02) is `Bomb.kick(Direction)`: a kicked bomb moves each tick until blocked while its fuse keeps running.
-- Co-op (B04) reuses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` already holds `List<PlayerAgent>`.
+- Co-op (B04) uses `Player` with `playerId` 2 and the second keymap in `KeyBindings`; `Game` holds `List<PlayerAgent>`.
 
 ## 5. Enemies: Arion (implemented)
 
@@ -829,7 +876,7 @@ classDiagram
 
 The boss cycle is `IDLE → WARNING (1 s) → ATTACKING (attack duration) → COOLDOWN (5 s, vulnerable for the first 4 s after Scythe Swipe or Jump Slam)`.
 
-## 6. World & Editor: Vinandiar (partly implemented)
+## 6. World & Editor: Vinandiar (implemented; W-01, W-02, W-04, W-05, B-03 and ReinforcedBlock by Taufiq)
 
 ```mermaid
 classDiagram
@@ -858,7 +905,6 @@ classDiagram
         onExplosion returns CONTINUE
     }
     class IceTile {
-        <<planned>>
         onEnter returns SLIDE
     }
     class ExitTile {
@@ -878,7 +924,6 @@ classDiagram
     }
     class DestructibleBlock {
         onExplosion returns DESTROY
-        -Optional~PowerUpType~ hiddenPowerUp planned W-05
         +afterDestroyed() Tile
     }
     class ReinforcedBlock {
@@ -895,40 +940,43 @@ classDiagram
     Block ..> FloorTile : becomes when destroyed
 
     class TileFactory {
-        <<planned>>
-        -Map~Character, Supplier~Tile~~ symbols
-        +fromSymbol(char, Position) Tile
+        -Map~Character, Function~ symbols
+        +fromSymbol(char, Position) Optional~Tile~
     }
     class TextMapLoader {
-        <<planned>>
         +load(Path) MapData
+        +readRows(Path) List~String~
+        +parse(String, List~String~) MapData
     }
     class MapRulesValidator {
-        <<planned>>
         +validate(MapData)
-        -reachable(MapData) Set~Position~
+        +problems(MapData) List~String~
     }
+    class Reachability {
+        ~from(Position) Set~Position~
+    }
+    MapRulesValidator ..> Reachability
+    PowerUpDropSystem ..> Reachability
     MapLoader <|.. TextMapLoader
     MapValidator <|.. MapRulesValidator
     TextMapLoader --> TileFactory
 
     class PowerUp {
-        <<planned>>
         -PowerUpType type
         +collect(PlayerAgent, GameWorld)
     }
     class PowerUpType {
-        <<enumeration · planned>>
+        <<enumeration>>
         BOMB_UP
         FIRE_UP
         SPEED_UP
         REMOTE_DETONATOR
         HEART
+        +symbol() char
         +apply(PowerUpReceiver)
     }
     class PowerUpDropSystem {
-        <<planned>>
-        -double dropChance = 0.3
+        +double DROP_CHANCE = 0.3$
         +install(GameWorld)
     }
     Entity <|-- PowerUp
@@ -937,14 +985,18 @@ classDiagram
     GameSystem <|.. PowerUpDropSystem
     PowerUpDropSystem ..> PowerUp : spawns on BlockDestroyed
 
+    class MapDesigner {
+        <<interface>>
+    }
     class MapEditor {
-        <<planned>>
         -Grid~Character~ draft
         +place(Position, char)
         +validate() List~String~
+        +load(Path)
+        +save(Path)
     }
+    MapDesigner <|.. MapEditor
     class MapWriter {
-        <<planned>>
         +save(Grid~Character~, Path)
     }
     MapEditor --> MapWriter
@@ -970,7 +1022,7 @@ classDiagram
 | Concept | Shown by |
 | --- | --- |
 | Inheritance | `Entity` → `Enemy` → `BossEnemy` → `Mantis`; `Bomb` → 3 bombs; `Block` → 3 blocks; `MenuState` → 3 screens; `NangorBlastException` → 3 exceptions |
-| Abstract class / interface | Abstract: `Entity`, `Bomb`, `Enemy`, `BossEnemy`, `Block`, `MenuState`. Interfaces: `Tile`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `Command`, `View`, `InputSource`, `SessionState`, `EnemyBehavior`, `AttackPattern`, factories |
+| Abstract class / interface | Abstract: `Entity`, `Bomb`, `Enemy`, `BossEnemy`, `Block`, `MenuState`. Interfaces: `Tile`, `GameWorld`, `PlayerAgent`, `Hostile`, `Collectible`, `DamageSource`, `Command`, `View`, `InputSource`, `SessionState`, `EnemyBehavior`, `AttackPattern`, `MapDesigner`, factories |
 | Polymorphism | `Entity.update` / `onHit`; `Tile.onExplosion` / `onEnter`; `SessionState.handle`; `Command.execute`; `AttackPattern.execute` |
 | Generics | `Grid<T>`, `EventBus.subscribe(Class<E>, Listener<E>)`, `Optional<…>` |
 | Exceptions | `NangorBlastException` hierarchy (diagram 2c) |

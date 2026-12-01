@@ -10,33 +10,33 @@ The course asks for a complete game that demonstrates inheritance, abstract clas
 
 ## Key Features
 
-Status on 29 Nov 2026: the engine, game flow, score, terminal view, and JavaFX view are built; the floor, exit, and three block classes are built and unit-tested; the five Normal Enemies and the boss Mantis run in the game. Players, bombs, the map loader, and map rules run as placeholders in `nangorblast.engine.stub` until each stream replaces them in `engine.Wiring`. Live status is in [`doc/TODO.md`](doc/TODO.md).
+Status on 1 Dec 2026: every mandatory feature and bonus is in the code with unit tests, and the placeholders are gone. The manual integration check with the real streams is still open. Live status is in [`doc/TODO.md`](doc/TODO.md).
 
 | Feature | Status |
 | --- | --- |
-| F00 Initialization, map validation, restart | Initialization and restart done; full map validation pending (W-02) |
-| F01 Player: movement, lives, respawn | Placeholder player walks; full rules pending (P-01, P-02) |
-| F02 Bombs: Normal, Pumped, Remote | Bomb selection keys, HUD, and one glyph per bomb type (`o`, `O`, `@`) done; bombs pending (A-01 to A-03) |
-| F03 Explosion and chain reaction | Pending (A-04) |
-| F04 Blocks: Indestructible, Destructible, Reinforced | Block rules done and unit-tested (W-03); the game shows them once the map loader is wired (W-01); hidden power-ups pending (W-05) |
-| F05 Enemies: patrol, chase, boss Mantis | Five Normal Enemies done: 3 patrol and 2 chase within 3 tiles (E-01, E-02). Mantis done with two phases and four attacks (E-03 to E-05); it can be defeated once bombs exist (A-01, A-04) |
-| F06 Power-ups | Pickup done in the engine; power-ups pending (W-05) |
-| F07 White Glacier map with Ice Tiles | Layout loads exactly as in the spec; Ice sliding pending (W-04) |
+| F00 Initialization, map validation, restart | Done |
+| F01 Player: movement, lives, respawn | Done |
+| F02 Bombs: Normal, Pumped, Remote | Done; one glyph per bomb type (`o`, `O`, `@`) |
+| F03 Explosion and chain reaction | Done |
+| F04 Blocks: Indestructible, Destructible, Reinforced | Done |
+| F05 Enemies: patrol, chase, boss Mantis | Done: 3 patrol and 2 chase enemies, Mantis with two phases and four attacks |
+| F06 Power-ups | Done; one block per game hides a Remote Detonator |
+| F07 White Glacier map with Ice Tiles | Done; the layout is exactly the one in the spec |
 | F08 Score | Done |
 | F09 Menu, game states, pause | Done |
-| B01 GUI (JavaFX) | Runs with `make run-gui`; every screen is checked by `GuiRendererTest`; final check with the real streams after I-01 |
-| B02 Bomb Kick | Pending |
-| B03 Map Maker | Pending |
-| B04 Local Multiplayer | Pending; the second keymap is already in `config/game.properties` |
-| B05 Design Patterns | MVC, State, Observer, Command, Factory, and Strategy (`EnemyBehavior`, `AttackPattern`) implemented; final audit after I-02 |
+| B01 GUI (JavaFX) | Done; runs with `make run-gui`, every screen is checked by `GuiRendererTest` |
+| B02 Bomb Kick | Done; walking into a bomb kicks it |
+| B03 Map Maker | Done; main menu option 3, three save slots in `config/custom-1.map` to `custom-3.map` |
+| B04 Local Multiplayer | Done; set `players=2` in `config/game.properties` |
+| B05 Design Patterns | Done: MVC, State, Strategy, Factory, Observer, Command |
 
 ## Screenshot or Demo
 
-The JavaFX view on 22 Nov 2026, with placeholder enemies until the enemy stream lands:
+The JavaFX view on 1 Dec 2026:
 
 ![White Glacier in the JavaFX view](doc/screenshots/gui-game.png)
 
-`make test` redraws every GUI screen into `build/gui-snapshots/` (main menu, How to Play, game, pause, game over).
+`make test` redraws every GUI screen into `build/gui-snapshots/` (main menu, How to Play, game, pause, game over, Map Maker).
 
 ## Tech Stack and Rationale
 
@@ -73,7 +73,11 @@ Notes:
 - **Settings and keys** are in `config/game.properties` (tick rate, map file, player count, key bindings). A bad value stops the program with a message naming it.
 - **Logs** go to `logs/nangor-blast.log`, never to the game screen.
 
-Default controls (player 1): `W A S D` or arrow keys to move, `B` or Space to place a bomb, `N`, `E`, `R` to select the Normal, Pumped, or Remote bomb, `Q` to detonate Remote Bombs, `P` or Esc to pause.
+Default controls (player 1): `W A S D` or arrow keys to move, `B` or Space to place a bomb, `N`, `E`, `R` to select the Normal, Pumped, or Remote bomb, `Q` to detonate Remote Bombs, `P` or Esc to pause. Walking into a bomb kicks it.
+
+Player 2 (co-op, `players=2`): arrow keys to move, Enter to place a bomb, `7`, `8`, `9` to select the bomb, `0` to detonate. Use the JavaFX window for co-op: a terminal reports only the last held key, so in the terminal two players cannot hold movement keys at the same time.
+
+Map Maker: arrow keys move the cursor, Space or Enter paints, `Q` and `E` change the brush, `1` to `3` pick the slot, `S` saves, `L` loads, `V` checks the map, `N` starts an empty room, `P` saves and plays, Esc returns to the menu.
 
 ## Team and Task Division
 

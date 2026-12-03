@@ -133,26 +133,86 @@ class GuiRendererTest {
     }
 
     private static boolean differs(WritableImage a, WritableImage b, Position tile) {
-        int left = (int) (GuiRenderer.PAD + tile.x() * GuiRenderer.TILE);
-        int top = (int) (GuiRenderer.HUD_HEIGHT + tile.y() * GuiRenderer.TILE);
+        return differences(a, b, tile.x(), (int) Projection.y(tile.y()), (int) Projection.DEPTH) > 100;
+    }
+
+    /** Pixels that differ in one column, from {@code top} down. */
+    private static int differences(WritableImage a, WritableImage b, int col, int top, int height) {
+        int left = (int) Projection.x(col);
         int different = 0;
-        for (int y = 0; y < GuiRenderer.TILE; y++) {
-            for (int x = 0; x < GuiRenderer.TILE; x++) {
-                if (a.getPixelReader().getArgb(left + x, top + y) != b.getPixelReader().getArgb(left + x, top + y)) {
+        for (int y = top; y < top + height; y++) {
+            for (int x = left; x < left + Projection.TILE; x++) {
+                if (a.getPixelReader().getArgb(x, y) != b.getPixelReader().getArgb(x, y)) {
                     different++;
                 }
             }
         }
-        return different > 100;
+        return different;
+    }
+
+    @Test
+    void aBlockInFrontCoversTheFigureBehindIt() throws Exception {
+        Position figure = new Position(5, 4);
+        Position wall = new Position(5, 5);
+        WritableImage without = draw(scene(wall, null));
+        WritableImage with = draw(scene(wall, figure));
+        int raised = (int) (Projection.y(wall.y()) - Projection.BLOCK);
+        assertEquals(0, differences(without, with, wall.x(), raised + 1, (int) Projection.DEPTH), "the top of the wall");
+        assertTrue(differences(without, with, figure.x(), (int) Projection.y(figure.y()) - 8, 24) > 100, "the figure");
+    }
+
+    @Test
+    void aFigureCoversTheBlockBehindIt() throws Exception {
+        Position figure = new Position(5, 4);
+        Position wall = new Position(5, 3);
+        int front = (int) (Projection.y(figure.y()) - Projection.BLOCK);
+        assertTrue(differences(draw(scene(wall, null)), draw(scene(wall, figure)), wall.x(), front,
+                (int) Projection.BLOCK) > 100, "the head is drawn over the front of the wall");
+    }
+
+    @Test
+    void figuresInTheFirstAndLastRowAreDrawn() throws Exception {
+        for (int row : new int[] {0, 9}) { // a Map Maker map may have no walls around it
+            Position figure = new Position(5, row);
+            Position wall = new Position(1, 1);
+            assertTrue(differs(draw(scene(wall, null)), draw(scene(wall, figure)), figure), "row " + row);
+        }
+    }
+
+    @Test
+    void aWarningLiesUnderTheFigureOnIt() throws Exception {
+        Position p = new Position(5, 4);
+        EntityView player = new EntityView(1, SpriteId.PLAYER, p, Direction.DOWN, 4);
+        EntityView warning = new EntityView(2, SpriteId.WARNING, p, Direction.DOWN, 0);
+        List<SpriteId> floor = Collections.nCopies(14 * 10, SpriteId.FLOOR);
+        WritableImage alone = draw(snapshot(floor, List.of(player)));
+        WritableImage both = draw(snapshot(floor, List.of(player, warning)));
+        int x = (int) (Projection.x(p.x()) + Projection.TILE / 2);
+        int y = (int) (Projection.feet(p.y()) - 8); // the parka
+        assertEquals(alone.getPixelReader().getArgb(x, y), both.getPixelReader().getArgb(x, y));
+        assertTrue(differs(alone, both, p), "the rest of the tile shows the warning");
+    }
+
+    /** A floor with one wall and, if {@code figure} is not null, one player. */
+    private static GameSnapshot scene(Position wall, Position figure) {
+        List<SpriteId> ground = new ArrayList<>(Collections.nCopies(14 * 10, SpriteId.FLOOR));
+        ground.set(wall.y() * 14 + wall.x(), SpriteId.WALL);
+        return snapshot(ground, figure == null ? List.of()
+                : List.of(new EntityView(1, SpriteId.PLAYER, figure, Direction.DOWN, 4)));
+    }
+
+    private static GameSnapshot snapshot(List<SpriteId> ground, List<EntityView> entities) {
+        return new GameSnapshot(1, GameState.PLAYING, Screen.GAME, 14, 10, ground, ground, entities, List.of(),
+                Optional.empty(), 0, 300, "", List.of(), 0, List.of(), "", false);
     }
 
     @Test
     void mapTilesUseTheDesignColors() throws Exception {
         session.handle(InputEvent.of('1'));
         WritableImage image = draw(session.snapshot());
-        // Top-left map tile is a wall: a block filled with {colors.wall}, sampled inside its border.
-        int x = (int) (GuiRenderer.PAD + 6);
-        int y = (int) (GuiRenderer.HUD_HEIGHT + 6);
+        // Top-left map tile is a wall: its raised top face is filled with {colors.wall}.
+        int x = (int) (Projection.x(0) + Projection.TILE / 2);
+        int y = (int) (Projection.y(0) - Projection.BLOCK + Projection.DEPTH / 2);
         assertColor(Palette.WALL, image.getPixelReader().getColor(x, y));
     }
 

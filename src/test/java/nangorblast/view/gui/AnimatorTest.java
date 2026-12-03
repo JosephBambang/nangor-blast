@@ -87,6 +87,35 @@ class AnimatorTest {
     }
 
     @Test
+    void mantisLeapsInAnArcAndLandsExactly() {
+        wait(1, boss(9, 7));
+        assertEquals(0, animator.height(boss(9, 7)));
+        EntityView landing = boss(6, 5);
+        show(landing);
+        assertTrue(animator.x(landing) > 8, "starts where it stood");
+        wait(Animator.LEAP_SECONDS / 2, landing);
+        assertTrue(animator.height(landing) > Animator.LEAP_HEIGHT * 0.8, "highest in the middle");
+        wait(Animator.LEAP_SECONDS, landing);
+        assertEquals(6, animator.x(landing));
+        assertEquals(5, animator.y(landing));
+        assertEquals(0, animator.height(landing), 1e-6);
+    }
+
+    @Test
+    void onlyALeapLiftsAFigure() {
+        wait(1, boss(9, 7));
+        EntityView crawling = boss(8, 7);
+        show(crawling);
+        wait(Animator.BOSS_GLIDE / 2, crawling);
+        assertTrue(animator.isMoving(crawling));
+        assertEquals(0, animator.height(crawling), "Wall Crawl stays on the ground");
+        show(player(9, 7));
+        EntityView respawned = player(1, 1);
+        show(respawned);
+        assertEquals(0, animator.height(respawned));
+    }
+
+    @Test
     void pauseFreezesTheGlideAndTheClock() {
         show(player(3, 2));
         EntityView next = player(4, 2);
@@ -131,6 +160,10 @@ class AnimatorTest {
     private void show(EntityView... entities) {
         now += FRAME;
         animator.update(snapshot(Screen.GAME, entities), now);
+    }
+
+    private static EntityView boss(int x, int y) {
+        return new EntityView(2, SpriteId.BOSS, new Position(x, y), Direction.DOWN, 1);
     }
 
     private static EntityView player(int x, int y) {

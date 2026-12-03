@@ -11,6 +11,7 @@ import nangorblast.bomb.Bomb;
 import nangorblast.bomb.BombFactory;
 import nangorblast.core.BombType;
 import nangorblast.core.DamageSource;
+import nangorblast.core.Difficulty;
 import nangorblast.core.Direction;
 import nangorblast.core.Entity;
 import nangorblast.core.EntityKind;
@@ -40,6 +41,7 @@ public class Player extends Entity implements PlayerAgent {
     private final int playerId;
     private final Position spawn;
     private final BombFactory bombFactory;
+    private final Difficulty difficulty;
 
     private Direction direction = Direction.DOWN;
     private int lives = Rules.START_LIVES;
@@ -58,7 +60,13 @@ public class Player extends Entity implements PlayerAgent {
     private final Set<Long> damagedBy = new HashSet<>();
 
     public Player(int playerId, Position spawn, BombFactory bombFactory) {
+        this(playerId, spawn, bombFactory, Difficulty.DEFAULT);
+    }
+
+    /** A player for a mode of the BXX bonus. */
+    public Player(int playerId, Position spawn, BombFactory bombFactory, Difficulty difficulty) {
         super(spawn);
+        this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
         this.playerId = playerId;
         this.spawn = spawn;
         this.bombFactory = Objects.requireNonNull(bombFactory, "bombFactory");
@@ -153,6 +161,9 @@ public class Player extends Entity implements PlayerAgent {
 
     @Override
     public void onHit(DamageSource source, GameWorld world) {
+        if (difficulty.invulnerable()) {
+            return; // Creative mode (BXX): no damage of any kind
+        }
         if (!isActive() || isInvulnerable() || !damagedBy.add(source.activationId())) {
             return;
         }

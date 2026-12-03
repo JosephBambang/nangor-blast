@@ -13,9 +13,10 @@ import nangorblast.core.SpriteId;
 
 /**
  * Turns the tile-by-tile positions of the snapshots into smooth movement. An entity that moved
- * to the next tile glides there; one that appeared, respawned, or jumped is placed at once. The
- * clock runs only during play, so pausing also freezes the picture (F09.5). Only the drawing is
- * delayed by a glide; the rules always use the tile in the snapshot.
+ * to the next tile glides there, and Mantis leaps in an arc when it jumps; an entity that appeared
+ * or respawned is placed at once. The clock runs only during play, so pausing also freezes the
+ * picture (F09.5). Only the drawing is delayed by a glide; the rules always use the tile in the
+ * snapshot.
  */
 final class Animator {
 
@@ -23,6 +24,9 @@ final class Animator {
     static final double MAX_GLIDE = 0.25;
     /** Mantis moves only during attacks, several tiles within a second. */
     static final double BOSS_GLIDE = 0.12;
+    /** Duration and height in pixels of Mantis's leap (Jump Slam, F05.3.5). */
+    static final double LEAP_SECONDS = 0.25;
+    static final double LEAP_HEIGHT = 46;
     /** A longer gap between two frames, for example a moved window, counts as this much. */
     private static final double MAX_FRAME = 0.1;
 
@@ -32,6 +36,7 @@ final class Animator {
         private Position to;
         private double start;
         private double seconds;
+        private boolean leap;
         private final double born;
 
         Track(Position at, double now) {
@@ -56,7 +61,8 @@ final class Animator {
         tracks.keySet().retainAll(present);
         for (EntityView e : s.entities()) {
             Track track = tracks.get(e.id());
-            if (track == null || track.to.manhattan(e.position()) > 1) {
+            boolean far = track != null && track.to.manhattan(e.position()) > 1;
+            if (track == null || far && !isBoss(e)) {
                 tracks.put(e.id(), new Track(e.position(), clock));
             } else if (!track.to.equals(e.position())) {
                 double x = x(e);
@@ -65,16 +71,27 @@ final class Animator {
                 track.fromY = y;
                 track.to = e.position();
                 track.start = clock;
-                track.seconds = glideSeconds(e);
+                track.leap = far;
+                track.seconds = far ? LEAP_SECONDS : glideSeconds(e);
             }
         }
     }
 
     private static double glideSeconds(EntityView e) {
-        if (e.sprite() == SpriteId.BOSS || e.sprite() == SpriteId.BOSS_VULNERABLE) {
+        if (isBoss(e)) {
             return BOSS_GLIDE;
         }
         return e.speed() > 0 ? Math.min(MAX_GLIDE, 1 / e.speed()) : 0;
+    }
+
+    private static boolean isBoss(EntityView e) {
+        return e.sprite() == SpriteId.BOSS || e.sprite() == SpriteId.BOSS_VULNERABLE;
+    }
+
+    /** How high above the ground {@code e} is drawn, in pixels; only a leap lifts it. */
+    double height(EntityView e) {
+        Track t = tracks.get(e.id());
+        return t == null || !t.leap ? 0 : LEAP_HEIGHT * Math.sin(Math.PI * progress(t));
     }
 
     /** Column where {@code e} is drawn, in tiles; between two columns while it moves. */

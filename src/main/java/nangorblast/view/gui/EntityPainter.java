@@ -14,12 +14,13 @@ import nangorblast.view.Palette;
 
 /**
  * Draws everything that stands on a tile. Each state also changes the shape, not only the
- * color (DESIGN.md): an invulnerable player blinks, a vulnerable Mantis gets a filled cell, and
- * every bomb type has its own outline (F02.3 #10). All shapes are drawn around the tile center.
+ * color (DESIGN.md): an invulnerable player blinks, a vulnerable Mantis gets a bright disc behind it, and
+ * every bomb type has its own outline (F02.3 #10). Figures stand upright on the ground in a 48 px
+ * square; warnings and the glow of a blast are flat and lie on the tile.
  */
 final class EntityPainter {
 
-    private static final double T = GuiRenderer.TILE;
+    private static final double T = Projection.TILE;
     private static final Color DARK = Color.web(Palette.BACKGROUND);
     private static final Color LIGHT = Color.web(Palette.PLAYER);
     private static final Color SKIN = Color.web(Palette.SKIN);
@@ -29,16 +30,32 @@ final class EntityPainter {
     private static final Color POWER = Color.web(Palette.POWERUP);
 
     /** How one entity looks in this frame. */
-    record Pose(Direction facing, boolean moving, double clock, double age) {
+    record Pose(Direction facing, boolean moving, double clock, double age, double height) {
         static Pose still() {
-            return new Pose(Direction.DOWN, false, 0, 1);
+            return new Pose(Direction.DOWN, false, 0, 1, 0);
         }
     }
 
-    /** Draws {@code sprite} with the top-left corner of its tile at ({@code x}, {@code y}). */
+    /** Draws the flat part of a sprite on its ground tile, below every figure. */
+    void paintGround(GraphicsContext g, SpriteId sprite, double x, double y, Pose pose) {
+        g.save();
+        g.translate(x, y);
+        switch (sprite) {
+            case WARNING -> warning(g, pose);
+            case EXPLOSION -> scorch(g, pose);
+            default -> {
+                // Figures have no flat part.
+            }
+        }
+        g.restore();
+    }
+
+    /** Draws the figure of {@code sprite} in a 48 px square with its top-left corner at ({@code x}, {@code y}). */
     void paint(GraphicsContext g, SpriteId sprite, double x, double y, Pose pose) {
         g.save();
         g.translate(x + T / 2, y + T / 2);
+        shadow(g, sprite, pose);
+        g.translate(0, -pose.height());
         switch (sprite) {
             case PLAYER -> player(g, Color.web(Palette.PLAYER), pose, false);
             case PLAYER_INVULNERABLE -> blinkingPlayer(g, pose, false);
@@ -51,10 +68,9 @@ final class EntityPainter {
             case BOMB_PUMPED -> pumpedBomb(g, pose);
             case BOMB_REMOTE -> remoteBomb(g, pose);
             case EXPLOSION -> explosion(g, pose);
-            case WARNING -> warning(g, pose);
             case POWERUP_BOMB, POWERUP_FIRE, POWERUP_SPEED, POWERUP_REMOTE, POWERUP_HEART -> powerUp(g, sprite, pose);
-            case FLOOR, WALL, DESTRUCTIBLE, REINFORCED, ICE, EXIT -> {
-                // Ground is drawn by TilePainter.
+            case WARNING, FLOOR, WALL, DESTRUCTIBLE, REINFORCED, ICE, EXIT -> {
+                // Warnings lie on the ground; tiles are drawn by TilePainter.
             }
         }
         g.restore();
@@ -68,7 +84,6 @@ final class EntityPainter {
         double look = pose.facing().dx() * 3;
         Color leather = Color.web(Palette.DESTRUCTIBLE);
         Color scarf = Color.web(second ? Palette.ENEMY : Palette.EXIT);
-        shadow(g, 13);
         g.translate(0, -Math.abs(step) * 2);
         g.setFill(leather.deriveColor(0, 1, 0.5, 1)); // boots
         g.fillRoundRect(-9, 13 + step * 2, 8, 6, 4, 4);
@@ -119,11 +134,14 @@ final class EntityPainter {
         g.strokeOval(-20, -22, 40, 44);
     }
 
-    /** A frost beetle seen from above; it turns to where it walks. Drawn facing down. */
+    /** A frost beetle; it turns to where it walks. Drawn facing down. */
     private void enemy(GraphicsContext g, Pose pose) {
         Color shell = Color.web(Palette.ENEMY);
+        g.setFill(shell.deriveColor(0, 1, 0.35, 1)); // belly, gives the beetle its height
+        g.fillOval(-13, -3, 26, 20);
+        g.translate(0, 4);
+        g.scale(1, 0.82); // seen at an angle
         double scuttle = pose.moving() ? Math.sin(pose.clock() * 26) * 2.5 : Math.sin(pose.clock() * 3) * 0.6;
-        shadow(g, 14);
         g.rotate(switch (pose.facing()) {
             case DOWN -> 0;
             case LEFT -> 90;
@@ -162,6 +180,9 @@ final class EntityPainter {
     private void mantis(GraphicsContext g, Pose pose, Color body, Color detail) {
         double sway = Math.sin(pose.clock() * 4) * 2;
         double side = pose.facing().dx() * 3;
+        g.translate(0, 17);
+        g.scale(1.2, 1.2); // taller than everyone else, still standing on the same spot
+        g.translate(0, -17);
         g.setStroke(body);
         g.setLineCap(StrokeLineCap.ROUND);
         g.setLineWidth(3); // legs
@@ -185,15 +206,15 @@ final class EntityPainter {
         g.fillOval(3 + side, -16, 6, 7);
     }
 
-    /** The damage window: the cell is filled and Mantis is drawn dark on it. */
+    /** The damage window: a bright disc behind Mantis, and Mantis dark in front of it. */
     private void vulnerableMantis(GraphicsContext g, Pose pose) {
         Color boss = Color.web(Palette.BOSS);
         double pulse = 0.5 + 0.5 * Math.sin(pose.clock() * 10);
-        g.setFill(boss.deriveColor(0, 1, 1, 0.25 + 0.15 * pulse));
-        g.fillOval(-T / 2 - 4, -T / 2 - 4, T + 8, T + 8);
+        g.setFill(boss.deriveColor(0, 1, 1, 0.25 + 0.2 * pulse));
+        g.fillOval(-30, -34, 60, 60);
         g.setFill(boss);
-        g.fillRoundRect(-T / 2 + 2, -T / 2 + 2, T - 4, T - 4, 8, 8);
-        g.translate(Math.sin(pose.clock() * 30) * 0.8, 1);
+        g.fillOval(-25, -29, 50, 50);
+        g.translate(Math.sin(pose.clock() * 30) * 0.8, 0);
         mantis(g, pose, DARK, WARNING);
     }
 
@@ -201,7 +222,6 @@ final class EntityPainter {
 
     private void normalBomb(GraphicsContext g, Pose pose) {
         double r = 13 + pulse(pose);
-        shadow(g, 12);
         ball(g, r, Color.web(Palette.BOMB));
         fuse(g, pose);
     }
@@ -210,7 +230,6 @@ final class EntityPainter {
     private void pumpedBomb(GraphicsContext g, Pose pose) {
         Color pink = Color.web(Palette.BOMB_PUMPED);
         double r = 16 + pulse(pose);
-        shadow(g, 15);
         g.setFill(pink.deriveColor(0, 1, 0.8, 1));
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4;
@@ -226,7 +245,6 @@ final class EntityPainter {
     /** Square, with an antenna and a blinking light instead of a fuse. */
     private void remoteBomb(GraphicsContext g, Pose pose) {
         Color blue = Color.web(Palette.BOMB_REMOTE);
-        shadow(g, 13);
         g.setFill(DARK.interpolate(blue, 0.28));
         g.fillRoundRect(-13, -9, 26, 24, 8, 8);
         g.setStroke(blue);
@@ -270,37 +288,55 @@ final class EntityPainter {
 
     // ---- effects --------------------------------------------------------------------------
 
-    /** A fireball that flickers and covers the tile, so the blast area reads exactly. */
-    private void explosion(GraphicsContext g, Pose pose) {
-        double grow = 0.6 + 0.4 * Math.min(1, pose.age() / 0.1);
-        double flicker = 1 + 0.06 * Math.sin(pose.clock() * 40);
-        g.setFill(FIRE.deriveColor(0, 1, 0.8, 0.55));
-        g.fillRect(-T / 2 + 1, -T / 2 + 1, T - 2, T - 2);
-        double r = T / 2 * grow * flicker;
-        g.setFill(new RadialGradient(0, 0, 0, 0, r, false, CycleMethod.NO_CYCLE, new Stop(0, LIGHT),
-                new Stop(0.35, WARNING), new Stop(0.75, FIRE), new Stop(1, FIRE.deriveColor(0, 1, 0.7, 0.2))));
-        g.fillOval(-r, -r, 2 * r, 2 * r);
+    /** The burning ground fills the tile exactly, so the blast area can be read. */
+    private void scorch(GraphicsContext g, Pose pose) {
+        double d = Projection.DEPTH;
+        g.setFill(FIRE.deriveColor(0, 1, 0.55 + 0.1 * Math.sin(pose.clock() * 25), 1));
+        g.fillRect(1, 1, T - 2, d - 2);
+        g.setFill(new RadialGradient(0, 0, T / 2, d / 2, T * 0.6, false, CycleMethod.NO_CYCLE,
+                new Stop(0, WARNING), new Stop(0.6, FIRE), new Stop(1, FIRE.deriveColor(0, 1, 1, 0))));
+        g.fillRect(1, 1, T - 2, d - 2);
     }
 
+    /** Tongues of fire that shoot up from the burning ground. */
+    private void explosion(GraphicsContext g, Pose pose) {
+        double grow = 0.55 + 0.45 * Math.min(1, pose.age() / 0.1);
+        for (int i = -1; i <= 1; i++) {
+            double sway = Math.sin(pose.clock() * 30 + i * 2) * 3;
+            double tall = (i == 0 ? 42 : 31) * grow + Math.sin(pose.clock() * 37 + i) * 3;
+            tongue(g, i * 14, 20, 20, tall, sway, FIRE.deriveColor(0, 1, 1, 0.92));
+            tongue(g, i * 14, 20, 13, tall * 0.7, sway, WARNING);
+            tongue(g, i * 14, 20, 7, tall * 0.42, sway, LIGHT);
+        }
+    }
+
+    private static void tongue(GraphicsContext g, double x, double base, double width, double tall, double sway, Color c) {
+        g.setFill(c);
+        g.fillOval(x - width / 2, base - width, width, width);
+        g.fillPolygon(new double[] {x - width / 2, x + sway, x + width / 2},
+                new double[] {base - width / 2, base - tall, base - width / 2}, 3);
+    }
+
+    /** A dashed frame painted on the ground with an exclamation mark (F05.3.1 rule 4). */
     private void warning(GraphicsContext g, Pose pose) {
+        double d = Projection.DEPTH;
         double pulse = 0.5 + 0.5 * Math.sin(pose.clock() * 12);
-        g.setFill(WARNING.deriveColor(0, 1, 1, 0.15 + 0.25 * pulse));
-        g.fillRoundRect(-T / 2 + 2, -T / 2 + 2, T - 4, T - 4, 6, 6);
+        g.setFill(WARNING.deriveColor(0, 1, 1, 0.2 + 0.3 * pulse));
+        g.fillRoundRect(2, 2, T - 4, d - 4, 6, 6);
         g.setStroke(WARNING);
         g.setLineWidth(2.5);
         g.setLineDashes(8, 5);
-        g.strokeRoundRect(-T / 2 + 3, -T / 2 + 3, T - 6, T - 6, 6, 6);
+        g.strokeRoundRect(3, 3, T - 6, d - 6, 6, 6);
         g.setLineDashes();
         g.setFill(WARNING);
-        g.fillRoundRect(-3, -14, 6, 17, 4, 4);
-        g.fillOval(-3.5, 7, 7, 7);
+        g.fillRoundRect(T / 2 - 3, 5, 6, 13, 4, 4); // high enough to show above a block in front
+        g.fillOval(T / 2 - 3.5, 20, 7, 5);
     }
 
     // ---- power-ups ------------------------------------------------------------------------
 
     private void powerUp(GraphicsContext g, SpriteId sprite, Pose pose) {
-        shadow(g, 11);
-        g.translate(0, Math.sin(pose.clock() * 3.5) * 2.5 - 1);
+        g.translate(0, Math.sin(pose.clock() * 3.5) * 3 - 5); // floats above its shadow
         g.setFill(POWER.deriveColor(0, 1, 0.3, 1));
         g.fillRoundRect(-16, -16, 32, 32, 12, 12);
         g.setStroke(POWER);
@@ -357,8 +393,22 @@ final class EntityPainter {
                 new double[] {y - size * 0.05, y - size * 0.05, y + size}, 3);
     }
 
-    private static void shadow(GraphicsContext g, double halfWidth) {
-        g.setFill(Color.color(0, 0, 0, 0.35));
-        g.fillOval(-halfWidth, 13, 2 * halfWidth, 8);
+    /** A soft shadow on the ground. It stays there and gets smaller while the figure is in the air. */
+    private static void shadow(GraphicsContext g, SpriteId sprite, Pose pose) {
+        double half = switch (sprite) {
+            case PLAYER, PLAYER_INVULNERABLE, PLAYER_TWO, PLAYER_TWO_INVULNERABLE -> 14;
+            case ENEMY, BOMB_PUMPED -> 17;
+            case BOSS, BOSS_VULNERABLE -> 19;
+            case BOMB_NORMAL, BOMB_REMOTE -> 14;
+            case POWERUP_BOMB, POWERUP_FIRE, POWERUP_SPEED, POWERUP_REMOTE, POWERUP_HEART -> 12;
+            default -> 0;
+        } * (1 - pose.height() / 120);
+        if (half <= 0) {
+            return;
+        }
+        g.setFill(Color.color(0, 0, 0, 0.2));
+        g.fillOval(-half - 2, 16 - half * 0.42 - 1, 2 * half + 6, half * 0.84 + 2);
+        g.setFill(Color.color(0, 0, 0, 0.3));
+        g.fillOval(-half + 1, 16 - half * 0.36, 2 * half, half * 0.72);
     }
 }

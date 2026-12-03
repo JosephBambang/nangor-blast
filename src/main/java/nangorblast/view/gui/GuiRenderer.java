@@ -1,6 +1,9 @@
 package nangorblast.view.gui;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javafx.geometry.VPos;
@@ -24,25 +27,27 @@ import nangorblast.view.HudText;
 import nangorblast.view.Palette;
 
 /**
- * Draws a {@link GameSnapshot} on a JavaFX canvas: 48 px tiles with the DESIGN.md colors, drawn
- * shapes in place of the CLI glyphs, and smooth movement from {@link Animator}. Runs on the
- * JavaFX application thread.
+ * Draws a {@link GameSnapshot} on a JavaFX canvas in 2.5D with the DESIGN.md colors: the map
+ * through {@link Projection}, drawn shapes in place of the CLI glyphs, and smooth movement from
+ * {@link Animator}. Runs on the JavaFX application thread.
  */
 final class GuiRenderer {
 
-    static final double TILE = 48;
     static final double PAD = 16;
     static final double HUD_LINE = 22;
     static final int MAP_COLUMNS = 14;
     static final int MAP_ROWS = 10;
-    static final double WIDTH = MAP_COLUMNS * TILE + 2 * PAD;
+    static final double WIDTH = MAP_COLUMNS * Projection.TILE + 2 * PAD;
     static final double HUD_HEIGHT = 4 * HUD_LINE + PAD;
-    static final double HEIGHT = HUD_HEIGHT + MAP_ROWS * TILE + 2 * PAD + HUD_LINE;
+    static final double HEIGHT = HUD_HEIGHT + Projection.BLOCK + MAP_ROWS * Projection.DEPTH + Projection.SLAB
+            + 2 * PAD + HUD_LINE;
 
     private static final Font HUD_FONT = Font.font("Monospaced", FontWeight.BOLD, 16);
     private static final Font TITLE_FONT = Font.font("Monospaced", FontWeight.BOLD, 36);
     private static final Font SUBTITLE_FONT = Font.font("Monospaced", FontWeight.BOLD, 24);
     private static final int SNOWFLAKES = 70;
+    private static final double REFLECTION_ALPHA = 0.2;
+    private static final double REFLECTION_SCALE = 0.55;
 
     private final Animator animator = new Animator();
     private final TilePainter tiles = new TilePainter();
@@ -114,7 +119,7 @@ final class GuiRenderer {
     }
 
     private void showcase(GraphicsContext g, SpriteId sprite, double x, double y, double now) {
-        entities.paint(g, sprite, x, y, new EntityPainter.Pose(Direction.DOWN, false, now, now));
+        entities.paint(g, sprite, x, y, new EntityPainter.Pose(Direction.DOWN, false, now, now, 0));
     }
 
     private void drawHowToPlay(GraphicsContext g, GameSnapshot s, double now) {
@@ -144,19 +149,18 @@ final class GuiRenderer {
         } else {
             hud.paint(g, s);
         }
-        double top = HUD_HEIGHT;
-        drawMap(g, s, top);
+        drawMap(g, s);
 
-        double messageY = top + s.height() * TILE + PAD + HUD_LINE / 2;
+        double messageY = Projection.y(s.height()) + Projection.SLAB + PAD + HUD_LINE / 2;
         g.setTextAlign(TextAlignment.LEFT);
         g.setFont(HUD_FONT);
         g.setFill(color(s.messageIsError() ? Palette.DANGER : Palette.HUD_MUTED));
         g.fillText(s.message().isEmpty() ? HudText.hint(s) : s.message(), PAD, messageY);
 
         if (s.screen() == Screen.MAP_EDITOR) {
-            drawCursor(g, PAD + s.selectedOption() % s.width() * TILE, top + s.selectedOption() / s.width() * TILE);
+            drawCursor(g, s);
         } else if (s.screen() != Screen.GAME) {
-            drawOverlay(g, s, top);
+            drawOverlay(g, s);
         }
     }
 
@@ -171,37 +175,128 @@ final class GuiRenderer {
         }
     }
 
-    /** Ground first, then every entity in drawing order. Snapshots without entities draw the top sprites. */
-    private void drawMap(GraphicsContext g, GameSnapshot s, double top) {
-        boolean layered = !s.tiles().isEmpty();
+    /**
+     * The map from back to front, so that whatever is nearer to the camera covers what is behind
+     * it: the flat ground, shadows and everything painted on the ground, and then row by row the
+     * blocks of the row and the figures that stand in it.
+     */
+    private void drawMap(GraphicsContext g, GameSnapshot s) {
+        double clock = animator.clock();
+        List<EntityView> views = views(s);
+        eachTile(s, (tile, col, row) -> tiles.ground(g, tile, col, row, clock));
+        tiles.slab(g, s.width(), s.height());
+        eachTile(s, (tile, col, row) -> {
+            if (TilePainter.isBlock(tile)) {
+                tiles.blockShadow(g, col, row, col == s.width() - 1);
+            }
+        });
+        for (EntityView e : views) {
+            entities.paintGround(g, e.sprite(), Projection.x(e.position().x()), Projection.y(e.position().y()), pose(e));
+        }
+        views.sort(Comparator.comparingDouble(animator::y)); // stable: keeps the drawing order within a row
         for (int row = 0; row < s.height(); row++) {
             for (int col = 0; col < s.width(); col++) {
-                SpriteId ground = layered ? s.tiles().get(row * s.width() + col) : s.cell(col, row);
-                tiles.paint(g, ground, col, row, PAD + col * TILE, top + row * TILE, animator.clock());
-                if (!layered) {
-                    entities.paint(g, ground, PAD + col * TILE, top + row * TILE, EntityPainter.Pose.still());
+                SpriteId tile = groundAt(s, col, row);
+                tiles.block(g, tile, col, row);
+                if (tile == SpriteId.EXIT) {
+                    tiles.exitBeam(g, col, row, clock);
+                }
+            }
+            for (EntityView e : views) {
+                if (Projection.depthRow(animator.y(e)) == row) {
+                    drawFigure(g, s, e);
                 }
             }
         }
-        Set<Position> burning = new HashSet<>();
-        for (EntityView e : s.entities()) {
-            if (e.sprite() == SpriteId.EXPLOSION && !burning.add(e.position())) {
-                continue; // the explosion and its marker share the center tile
-            }
-            EntityPainter.Pose pose = new EntityPainter.Pose(e.direction(), animator.isMoving(e), animator.clock(),
-                    animator.age(e));
-            entities.paint(g, e.sprite(), PAD + animator.x(e) * TILE, top + animator.y(e) * TILE, pose);
-        }
-        g.setStroke(color(Palette.WALL).brighter());
-        g.setLineWidth(2);
-        g.strokeRoundRect(PAD - 2, top - 2, s.width() * TILE + 4, s.height() * TILE + 4, 6, 6);
     }
 
-    /** DESIGN.md editor-cursor: a frame around the highlighted tile. */
-    private void drawCursor(GraphicsContext g, double x, double y) {
+    private void drawFigure(GraphicsContext g, GameSnapshot s, EntityView e) {
+        double x = Projection.x(animator.x(e));
+        double y = Projection.figureTop(animator.y(e));
+        EntityPainter.Pose pose = pose(e);
+        int col = (int) Math.round(animator.x(e));
+        int row = (int) Math.round(animator.y(e));
+        if (e.sprite().layer() < SpriteId.EXPLOSION.layer() && groundAt(s, col, row) == SpriteId.ICE) {
+            drawReflection(g, e.sprite(), x, y, col, row, pose);
+        }
+        entities.paint(g, e.sprite(), x, y, pose);
+    }
+
+    /** A faint upside-down copy on the ice. */
+    private void drawReflection(GraphicsContext g, SpriteId sprite, double x, double y, int col, int row,
+                                EntityPainter.Pose pose) {
+        double feet = Projection.feet(row);
+        g.save();
+        g.beginPath();
+        g.rect(Projection.x(col), Projection.y(row), Projection.TILE, Projection.DEPTH);
+        g.clip();
+        g.setGlobalAlpha(REFLECTION_ALPHA);
+        g.translate(0, feet * (1 + REFLECTION_SCALE));
+        g.scale(1, -REFLECTION_SCALE);
+        entities.paint(g, sprite, x, y, pose);
+        g.restore();
+    }
+
+    private EntityPainter.Pose pose(EntityView e) {
+        return new EntityPainter.Pose(e.direction(), animator.isMoving(e), animator.clock(), animator.age(e),
+                animator.height(e));
+    }
+
+    /** What to draw on the map. Snapshots without entities, such as a draft, show the top sprites. */
+    private static List<EntityView> views(GameSnapshot s) {
+        List<EntityView> views = new ArrayList<>();
+        Set<Position> burning = new HashSet<>();
+        for (EntityView e : s.entities()) {
+            // The explosion and its marker share the center tile; one fire is enough.
+            if (e.sprite() != SpriteId.EXPLOSION || burning.add(e.position())) {
+                views.add(e);
+            }
+        }
+        if (s.tiles().isEmpty()) {
+            for (int i = 0; i < s.cells().size(); i++) {
+                if (s.cells().get(i).layer() > 0) {
+                    Position p = new Position(i % s.width(), i / s.width());
+                    views.add(new EntityView(-1 - i, s.cells().get(i), p, Direction.DOWN, 0));
+                }
+            }
+        }
+        return views;
+    }
+
+    private static SpriteId groundAt(GameSnapshot s, int col, int row) {
+        if (!s.tiles().isEmpty()) {
+            return s.tiles().get(row * s.width() + col);
+        }
+        SpriteId top = s.cell(col, row);
+        return top.layer() == 0 ? top : SpriteId.FLOOR;
+    }
+
+    @FunctionalInterface
+    private interface TileAction {
+        void accept(SpriteId tile, int col, int row);
+    }
+
+    private static void eachTile(GameSnapshot s, TileAction action) {
+        for (int row = 0; row < s.height(); row++) {
+            for (int col = 0; col < s.width(); col++) {
+                action.accept(groundAt(s, col, row), col, row);
+            }
+        }
+    }
+
+    /** DESIGN.md editor-cursor: a frame around the highlighted tile, as high as the block on it. */
+    private void drawCursor(GraphicsContext g, GameSnapshot s) {
+        int col = s.selectedOption() % s.width();
+        int row = s.selectedOption() / s.width();
+        double x = Projection.x(col);
+        double lift = TilePainter.isBlock(groundAt(s, col, row)) ? Projection.BLOCK : 0;
+        double y = Projection.y(row) - lift;
         g.setStroke(color(Palette.HUD_TEXT));
         g.setLineWidth(3);
-        g.strokeRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3);
+        g.strokeRect(x + 1.5, y + 1.5, Projection.TILE - 3, Projection.DEPTH + lift - 3);
+        if (lift > 0) {
+            g.strokeLine(x + 1.5, y + Projection.DEPTH, x + Projection.TILE - 1.5, y + Projection.DEPTH);
+        }
     }
 
     private void panel(GraphicsContext g, double x, double y, double w, double h) {
@@ -212,13 +307,15 @@ final class GuiRenderer {
         g.strokeRoundRect(x, y, w, h, 14, 14);
     }
 
-    private void drawOverlay(GraphicsContext g, GameSnapshot s, double top) {
+    private void drawOverlay(GraphicsContext g, GameSnapshot s) {
         double w = 380;
         double h = 90 + s.lines().size() * HUD_LINE + s.menuOptions().size() * 40;
         double x = (WIDTH - w) / 2;
-        double y = top + (MAP_ROWS * TILE - h) / 2;
+        double top = HUD_HEIGHT;
+        double mapHeight = Projection.y(s.height()) - top;
+        double y = top + (mapHeight - h) / 2;
         g.setFill(color(Palette.BACKGROUND).deriveColor(0, 1, 1, 0.55)); // dims the frozen game
-        g.fillRect(PAD, top, s.width() * TILE, s.height() * TILE);
+        g.fillRect(PAD, top, s.width() * Projection.TILE, mapHeight);
         panel(g, x, y, w, h);
 
         g.setTextAlign(TextAlignment.CENTER);

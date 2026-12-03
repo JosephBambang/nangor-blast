@@ -110,7 +110,13 @@ final class GuiRenderer {
         g.fillText("NANGOR BLAST", WIDTH / 2, y);
         g.setFont(HUD_FONT);
         g.setFill(color(Palette.HUD_MUTED));
-        g.fillText("White Glacier  -  defeat Mantis and escape", WIDTH / 2, y + 44);
+        double lineY = y + 44;
+        for (String line : s.lines()) { // the tagline, or the modes in the mode menu (BXX)
+            g.fillText(line, WIDTH / 2, lineY);
+            lineY += HUD_LINE;
+        }
+        double extra = (s.lines().size() - 1) * HUD_LINE;
+        y += extra;
         drawOptions(g, s, y + 110);
         g.setFill(color(Palette.HUD_MUTED));
         g.fillText("Press 1-" + s.menuOptions().size() + ", or use Up/Down and Enter", WIDTH / 2,

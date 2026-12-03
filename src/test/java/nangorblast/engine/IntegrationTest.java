@@ -147,6 +147,7 @@ class IntegrationTest {
         GameSession session = new GameSession(new GameInitializer(Wiring.defaultModules(), 1, 1),
                 TestSupport.config().keyBindings(), TestSupport.WHITE_GLACIER);
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         PlayerAgent before = session.game().player();
         before.increaseBombCapacity();
         before.unlockRemote();
@@ -166,10 +167,10 @@ class IntegrationTest {
     @Test
     void everyStreamIsWired() {
         GameModules modules = Wiring.defaultModules();
-        assertEquals("nangorblast.player", modules.playerFactory().getClass().getPackageName());
+        assertEquals("nangorblast.player", modules.playerFactory().apply(nangorblast.core.Difficulty.HARD).getClass().getPackageName());
         assertEquals("nangorblast.world", modules.mapLoader().getClass().getPackageName());
         assertEquals("nangorblast.world", modules.mapValidator().getClass().getPackageName());
-        assertEquals("nangorblast.enemy", modules.enemyFactory().getClass().getPackageName());
+        assertEquals("nangorblast.enemy", modules.enemyFactory().apply(nangorblast.core.Difficulty.HARD).getClass().getPackageName());
         assertEquals("nangorblast.editor", modules.mapDesigner().getClass().getPackageName());
         assertEquals(1, modules.systems().size());
     }

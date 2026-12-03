@@ -156,10 +156,10 @@ final class MapMaker implements SessionState {
         }
     }
 
-    /** Saves first, so the game always loads, validates, and restarts from a file. */
+    /** Saves first, so the game always loads, validates, and restarts from a file; then asks for the mode. */
     private void play(GameSession session) {
         if (save(session)) {
-            session.startNewGame(file());
+            session.chooseMode(file(), this);
         }
     }
 

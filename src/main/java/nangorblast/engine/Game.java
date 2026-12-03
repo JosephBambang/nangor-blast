@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import nangorblast.core.Command;
 import nangorblast.core.DamageKind;
 import nangorblast.core.DamageSource;
+import nangorblast.core.Difficulty;
 import nangorblast.core.Entity;
 import nangorblast.core.EntityKind;
 import nangorblast.core.EventBus;
@@ -53,12 +54,18 @@ public final class Game implements GameWorld {
     private final ScoreKeeper score;
     private final GameTimer timer;
     private GameState gameState = GameState.MENU;
+    private final Difficulty difficulty;
     private long nextActivationId = 1;
     /** A number per entity on the map, so that views can follow it from snapshot to snapshot. */
     private final Map<Entity, Long> viewIds = new IdentityHashMap<>();
     private long nextViewId = 1;
 
     Game(MapData map, Random random, double timerSeconds) {
+        this(map, random, timerSeconds, Difficulty.DEFAULT);
+    }
+
+    Game(MapData map, Random random, double timerSeconds, Difficulty difficulty) {
+        this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
         this.currentMap = Objects.requireNonNull(map, "map");
         this.tiles = map.tiles();
         this.random = Objects.requireNonNull(random, "random");
@@ -112,6 +119,11 @@ public final class Game implements GameWorld {
         return timer.secondsLeft();
     }
 
+    /** The mode of this game (BXX). */
+    public Difficulty difficulty() {
+        return difficulty;
+    }
+
     public GameState gameState() {
         return gameState;
     }
@@ -162,7 +174,9 @@ public final class Game implements GameWorld {
         if (gameState != GameState.PLAYING) {
             return;
         }
-        timer.advance(dt);
+        if (difficulty.timed()) {
+            timer.advance(dt); // Creative (BXX) has no time limit
+        }
         for (EntityKind kind : EntityKind.values()) {
             // Copy: an update may spawn entities (chain explosions, Hatchlings).
             for (Entity entity : List.copyOf(entities.get(kind))) {
@@ -209,7 +223,7 @@ public final class Game implements GameWorld {
     }
 
     private void finish(GameState result) {
-        if (result == GameState.WIN) {
+        if (result == GameState.WIN && difficulty.timed()) { // Creative (BXX) gets no win bonus
             int lives = players.stream().mapToInt(p -> Math.max(0, p.lives())).sum();
             score.applyWinBonus(lives, timer.secondsLeft());
         }

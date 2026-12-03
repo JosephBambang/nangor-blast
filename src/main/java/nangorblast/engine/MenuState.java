@@ -14,7 +14,13 @@ abstract class MenuState implements SessionState {
     private int selected;
 
     MenuState(List<String> options) {
+        this(options, 0);
+    }
+
+    /** A menu with option {@code selected} (0-based) highlighted when it opens. */
+    MenuState(List<String> options, int selected) {
         this.options = List.copyOf(options);
+        this.selected = selected;
     }
 
     @Override

@@ -1,7 +1,10 @@
 package nangorblast.engine;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
+import nangorblast.core.Difficulty;
 import nangorblast.core.GameSnapshot.Screen;
 import nangorblast.core.GameState;
 import nangorblast.core.InputEvent;
@@ -35,13 +38,76 @@ final class States {
         }
 
         @Override
+        public List<String> lines(GameSession session) {
+            return List.of("White Glacier  -  defeat Mantis and escape");
+        }
+
+        @Override
         void choose(GameSession session, int index) {
             switch (index) {
-                case 0 -> session.startNewGame();      // F09.1.2 #3
+                case 0 -> session.chooseMode(session.mapFile(), this); // F09.1.2 #3, BXX
                 case 1 -> session.change(new HowToPlay()); // F09.1.2 #4
                 case 2 -> session.openMapMaker();      // B03
                 default -> session.exit();             // F09.1.2 #5
             }
+        }
+    }
+
+    /**
+     * BXX: the mode of the next game. Hard, the game of the spec, is highlighted, so Enter alone
+     * starts it. Esc returns to the screen that opened the menu.
+     */
+    static final class ModeMenu extends MenuState {
+
+        private static final List<Difficulty> MODES = List.of(Difficulty.values());
+        private final Path map;
+        private final SessionState back;
+
+        ModeMenu(Path map, SessionState back) {
+            super(MODES.stream().map(d -> d.label().charAt(0) + d.label().substring(1).toLowerCase(Locale.ROOT))
+                    .toList(), MODES.indexOf(Difficulty.DEFAULT));
+            this.map = map;
+            this.back = back;
+        }
+
+        @Override
+        public GameState gameState() {
+            return GameState.MENU;
+        }
+
+        @Override
+        public Screen screen() {
+            return Screen.MAIN_MENU;
+        }
+
+        @Override
+        public String menuTitle() {
+            return "SELECT MODE";
+        }
+
+        @Override
+        public List<String> lines(GameSession session) {
+            return List.of(
+                    "Choose a mode:",
+                    "Creative: no damage, no time limit",
+                    "Easy: enemies at half speed, Mantis 4 HP",
+                    "Medium: enemies at 3/4 speed, Mantis 6 HP",
+                    "Hard: the rules of the game");
+        }
+
+        @Override
+        boolean handleExtra(GameSession session, InputEvent event) {
+            if (event.key() == InputEvent.Key.ESCAPE) {
+                session.clearMessage();
+                session.change(back);
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        void choose(GameSession session, int index) {
+            session.startNewGame(map, MODES.get(index));
         }
     }
 
@@ -203,7 +269,7 @@ final class States {
             } else {
                 reason = "No lives left.";
             }
-            return List.of(reason, "Final score: " + game.score());
+            return List.of(reason, "Final score: " + game.score(), "Mode: " + game.difficulty().label());
         }
 
         @Override

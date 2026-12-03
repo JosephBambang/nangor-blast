@@ -16,7 +16,7 @@ public final class Wiring {
     }
 
     public static GameModules defaultModules() {
-        return new GameModules(new TextMapLoader(), new MapRulesValidator(), new DefaultPlayerFactory(),
-                new DefaultEnemyFactory(), List.of(new PowerUpDropSystem()), new MapEditor());
+        return new GameModules(new TextMapLoader(), new MapRulesValidator(), DefaultPlayerFactory::new,
+                DefaultEnemyFactory::new, List.of(new PowerUpDropSystem()), new MapEditor());
     }
 }

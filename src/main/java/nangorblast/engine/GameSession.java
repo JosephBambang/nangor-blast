@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import nangorblast.core.Difficulty;
 import nangorblast.core.GameSnapshot;
 import nangorblast.core.GameState;
 import nangorblast.core.InputEvent;
@@ -34,6 +35,8 @@ public final class GameSession {
     private final Path mapFile;
     /** The map of the current game, which restart plays again: the configured one or a Map Maker one. */
     private Path currentMapFile;
+    /** The mode of the current game, which restart plays again (BXX). */
+    private Difficulty difficulty = Difficulty.DEFAULT;
     private MapMaker mapMaker;
     private SessionState state = new States.MainMenu(); // F09.1.2 #1
     private Game game;
@@ -81,7 +84,7 @@ public final class GameSession {
         return new GameSnapshot(++sequence, state.gameState(), state.screen(), map.width(), map.height(),
                 map.cells(), map.tiles(), map.entities(), map.players(), map.boss(), map.score(), map.timeLeft(),
                 state.menuTitle(), state.menuOptions(), state.selectedOption(), state.lines(this),
-                message, messageIsError);
+                message, messageIsError, game == null ? Difficulty.DEFAULT : game.difficulty());
     }
 
     // ---- transitions used by the states --------------------------------------------------
@@ -91,16 +94,18 @@ public final class GameSession {
         state = next;
     }
 
-    /** F09.1.2 #3: the configured map. */
-    void startNewGame() {
-        startNewGame(mapFile);
+    /** BXX: asks for the mode of a game on {@code map}; Esc returns to {@code back}. */
+    void chooseMode(Path map, SessionState back) {
+        clearMessage();
+        change(new States.ModeMenu(map, back));
     }
 
     /** F00.2; an invalid map shows an error and stays in the menu (F00.3 #7). */
-    void startNewGame(Path map) {
+    void startNewGame(Path map, Difficulty mode) {
         currentMapFile = map;
+        difficulty = mode;
         try {
-            game = initializer.newGame(map);
+            game = initializer.newGame(map, mode);
             clearMessage();
             change(new States.Playing());
         } catch (MapLoadException | InvalidMapException e) {
@@ -114,7 +119,7 @@ public final class GameSession {
     /** F00.4: a new game from the same map file. */
     void restart() {
         LOG.info("Restart");
-        startNewGame(currentMapFile);
+        startNewGame(currentMapFile, difficulty);
     }
 
     void resume() {
@@ -163,6 +168,11 @@ public final class GameSession {
         }, () -> LOG.debug("Unbound key {}", event.describe()));
     }
 
+    /** The map that Start Game plays. */
+    Path mapFile() {
+        return mapFile;
+    }
+
     Game game() {
         return game;
     }
@@ -191,7 +201,7 @@ public final class GameSession {
         List<String> lines = new ArrayList<>();
         lines.add("Goal: defeat the 5 enemies and the boss Mantis, then reach the exit");
         lines.add("before the 300-second timer runs out. You have 3 lives.");
-        lines.add("");
+        lines.add("Modes: Creative (no damage, no timer), Easy, Medium, Hard.");
         lines.add("Bombs: Normal explodes after 3 s. Pumped explodes after 4.5 s with");
         lines.add("+2 range and breaks Reinforced Blocks. Remote explodes only when you");
         lines.add("detonate it, after you pick up the Remote Detonator (r).");

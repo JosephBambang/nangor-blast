@@ -44,7 +44,7 @@ public final class CliRenderer {
     // ---- screens --------------------------------------------------------------------------
 
     private void drawMainMenu(TextGraphics g, TerminalSize size, GameSnapshot s) {
-        int row = Math.max(1, size.getRows() / 2 - 6);
+        int row = Math.max(1, size.getRows() / 2 - 6 - s.lines().size() / 2);
         String[] logo = {
             "+-------------------------------+",
             "|        N A N G O R            |",
@@ -58,7 +58,9 @@ public final class CliRenderer {
         }
         g.disableModifiers(SGR.BOLD);
         g.setForegroundColor(MUTED);
-        centered(g, size, row++, "White Glacier  -  defeat Mantis and escape");
+        for (String line : s.lines()) { // the tagline, or the modes in the mode menu (BXX)
+            centered(g, size, row++, line);
+        }
         row++;
         row = drawOptions(g, size, row, s);
         row++;

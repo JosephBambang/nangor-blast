@@ -8,6 +8,8 @@ import java.util.Random;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import nangorblast.core.Difficulty;
+import nangorblast.core.EnemyFactory;
 import nangorblast.core.Entity;
 import nangorblast.core.GameState;
 import nangorblast.core.GameSystem;
@@ -16,6 +18,7 @@ import nangorblast.core.MapData;
 import nangorblast.core.MapDesigner;
 import nangorblast.core.MapLoadException;
 import nangorblast.core.PlayerAgent;
+import nangorblast.core.PlayerFactory;
 import nangorblast.core.Position;
 
 /**
@@ -58,6 +61,16 @@ public final class GameInitializer {
      * @throws InvalidMapException the map breaks F00.3; the game does not start (F00.3 #7)
      */
     public Game newGame(Path mapFile) throws MapLoadException, InvalidMapException {
+        return newGame(mapFile, Difficulty.DEFAULT);
+    }
+
+    /**
+     * A new game in the given mode (BXX).
+     *
+     * @throws MapLoadException    the map file cannot be read
+     * @throws InvalidMapException the map breaks F00.3; the game does not start (F00.3 #7)
+     */
+    public Game newGame(Path mapFile, Difficulty difficulty) throws MapLoadException, InvalidMapException {
         // F00.2 #1: load the map, then validate it (F00.3).
         MapData map = modules.mapLoader().load(mapFile);
         modules.mapValidator().validate(map);
@@ -65,24 +78,26 @@ public final class GameInitializer {
 
         Random random = seed == 0 ? new Random() : new Random(seed);
         // F00.2 #5, #6: no bombs or explosions yet; score 0, timer 300 s.
-        Game game = new Game(map, random, Game.initialTimer());
+        Game game = new Game(map, random, Game.initialTimer(), difficulty);
+        PlayerFactory players = modules.playerFactory().apply(difficulty);
+        EnemyFactory enemies = modules.enemyFactory().apply(difficulty);
         new EventLogger().install(game);
 
         // F00.2 #2, #3: player and Normal Enemies on their spawn points.
-        PlayerAgent first = modules.playerFactory().createPlayer(1, map.playerSpawn());
+        PlayerAgent first = players.createPlayer(1, map.playerSpawn());
         game.addPlayer(first);
         if (playerCount == 2) {
             // B04: the map has one player spawn; player 2 starts on the nearest free tile.
             Position spawn2 = game.nearestFreeTile(map.playerSpawn(), null)
                     .orElseThrow(() -> new InvalidMapException("No free tile near the spawn for player 2"));
-            game.addPlayer(modules.playerFactory().createPlayer(2, spawn2));
+            game.addPlayer(players.createPlayer(2, spawn2));
         }
         List<Position> enemySpawns = map.enemySpawns();
         for (int i = 0; i < enemySpawns.size(); i++) {
-            game.spawn(modules.enemyFactory().createNormalEnemy(i, enemySpawns.get(i), map));
+            game.spawn(enemies.createNormalEnemy(i, enemySpawns.get(i), map));
         }
         // F00.2 #4: the boss in its area.
-        game.spawn(modules.enemyFactory().createBoss(map.bossSpawn(), map));
+        game.spawn(enemies.createBoss(map.bossSpawn(), map));
         for (Entity item : map.items()) {
             game.spawn(item);
         }
@@ -94,7 +109,8 @@ public final class GameInitializer {
 
         // F00.2 #8.
         game.setGameState(GameState.PLAYING);
-        LOG.info("New game: {} player(s), {} enemies, timer {} s", playerCount, enemySpawns.size(), game.timer());
+        LOG.info("New {} game: {} player(s), {} enemies, timer {} s", difficulty.label(), playerCount, enemySpawns.size(),
+                game.timer());
         return game;
     }
 }

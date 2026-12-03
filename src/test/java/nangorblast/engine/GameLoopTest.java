@@ -31,7 +31,8 @@ class GameLoopTest {
         long before = loop.latestSnapshot().sequence();
         loop.submit(InputEvent.of(InputEvent.Key.DOWN)); // highlight How to Play
         loop.submit(InputEvent.of(InputEvent.Key.UP));   // back to Start Game
-        loop.submit(InputEvent.of(InputEvent.Key.ENTER)); // start
+        loop.submit(InputEvent.of(InputEvent.Key.ENTER)); // Start Game
+        loop.submit(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         loop.step();
         GameSnapshot s = loop.latestSnapshot();
         assertTrue(s.sequence() > before);
@@ -79,6 +80,7 @@ class GameLoopTest {
         GameLoop loop = new GameLoop(session, 60);
         loop.start();
         loop.submit(InputEvent.of('1'));
+        loop.submit(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
         while (updateThread.get() == null && System.nanoTime() < deadline) {
             Thread.onSpinWait();

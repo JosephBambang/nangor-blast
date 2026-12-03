@@ -20,8 +20,13 @@ public class Hatchling extends NormalEnemy {
     public static final int SCORE_VALUE = 0;
 
     public Hatchling(Position position) {
+        this(position, BASE_SPEED);
+    }
+
+    /** A Hatchling with its own speed, for the modes of the BXX bonus. */
+    public Hatchling(Position position, double speed) {
         super(position, new ChaseBehavior(new PatrolBehavior(List.of(position)), ChaseBehavior.UNLIMITED_RANGE),
-                BASE_SPEED, SCORE_VALUE);
+                speed, SCORE_VALUE);
     }
 
     /** PRD pending #4: Hatchlings do not block the win. */

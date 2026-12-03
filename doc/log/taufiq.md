@@ -30,3 +30,4 @@ Taufiq Muhammad Arif / 18225018
 | 1 December 2026 | Wired the real streams, removed the placeholders, and ran the integration tests (I-01, I-02, B-01, B-05) | 306 tests, 0 failures; a bot plays White Glacier to the win screen |
 | 1 December 2026 | Redesigned the JavaFX view: drawn tiles and characters, smooth movement, hearts and bars in the HUD (B-01) | 320 tests, 0 failures; the manual check in the window is open |
 | 1 December 2026 | Changed the JavaFX view to 2.5D: raised blocks, depth order, shadows, reflections, and Mantis's leap (B-01) | 330 tests, 0 failures; the manual check in the window is open |
+| 3 December 2026 | Added the difficulty modes Creative, Easy, Medium, and Hard as the BXX creativity bonus (BX-01) | 359 tests, 0 failures; Hard stays the default and the game of the spec |

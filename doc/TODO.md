@@ -13,7 +13,7 @@ Last updated: 1 Dec 2026. Arthuro and Vinandiar had no new commits on `main` aft
 
 | Stream | Owner | Must done | Bonus done |
 | --- | --- | --- | --- |
-| Engine & Integration | Taufiq | 8 / 8 | 0 / 2 |
+| Engine & Integration | Taufiq | 8 / 8 | 0 / 3 |
 | Player & Arsenal | Arthuro | 0 / 6 | 0 / 2 |
 | Enemies | Arion | 5 / 5 | None |
 | World & Editor | Vinandiar | 1 / 5 | 0 / 1 |
@@ -79,13 +79,14 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 | B-03 | `MapEditor`, `MapWriter`: Map Maker with save and load | Vinandiar | B03 | Bonus | W-02 | 2 Dec | In progress | Taken over by Taufiq on 1 Dec (fallback rule). `MapEditorTest`, `MapMakerTest`: create, edit, validate, save, load, play, and restart a map; an invalid map is refused with the reason. Added to `core` with the lead's approval: `MapDesigner` and `Screen.MAP_EDITOR`. Merged 1 Dec (PR #20). Left: the manual integration check. |
 | B-04 | Local multiplayer (co-op) | Arthuro | B04 | Bonus | P-02 | 2 Dec | In progress | Taken over by Taufiq on 1 Dec (fallback rule). `CoopTest` covers B04 #1 and #3 to #8, `HeldKeysTest` the simultaneous keys in the window; How to Play lists both keymaps. Merged 1 Dec (PR #20). Left: the manual integration check. |
 | B-05 | Pattern audit and write-up | Taufiq | B05 | Bonus | I-02 | 2 Dec | In progress | 1 Dec: every class in the design-pattern table of `ARCHITECTURE.md` exists and has the stated role; the table has no planned entries. Left: integration-check row 23 on `main`. |
+| BX-01 | Difficulty modes: Creative, Easy, Medium, Hard (BXX creativity bonus) | Taufiq | BXX | Bonus | I-02 | 4 Dec | In progress | 3 Dec: `DifficultyTest`, `DifficultyEnemyTest`, `CreativePlayerTest`, `DifficultyFlowTest`, and the view tests cover every rule of US-BXX: Hard highlighted and unchanged, enemy speed 50% and 75%, Mantis 4 and 6 health with phase 2 at half, no damage and no timer in Creative, no win bonus, restart keeps the mode (359 tests, 0 failures). Touches `enemy` (Arion) and `player` (Arthuro) through new constructors only; both need to know. Left: integration-check row 24 and the merge. |
 
 ## Phase 4: Release (1 to 4 Dec)
 
 | ID | Task | Owner | Spec | Priority | Depends on | Due | Status | Next step or verification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M-07 | Asistensi 2; forms within 1 h | All | Asistensi | Must | I-02 | 3 Dec | Pending | Contact the assistant by 1 Dec; bring the open PRD pending decisions. |
-| I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 23) with bonuses on. |
+| I-03 | Final integration test with bonuses on | All | Pedoman 11 | Must | I-02, bonuses | 3 Dec | Pending | Run `skills/integration-check/SKILL.md` (rows 1 to 24) with bonuses on. |
 | M-08 | Buklet: A5, at most 15 pages, PDF in `doc/` | All; editor pending | Buklet | Must | I-02 | 3 Dec | Pending | Pending: the team picks an editor. Each member writes their stream's section. |
 | M-09 | Log activity, one table per member, PDF in `doc/` | All, merged by Taufiq | Log Activity | Must | None | 3 Dec | In progress | 25 Nov: `doc/log/` has one file per member. Taufiq's and Vinandiar's files hold the work in the repository from 12 to 25 Nov, drafted by the lead from the commits and this tracker; each member confirms or rewrites their rows in their own words. Arthuro's file holds Asistensi 1 and the class diagram. Everyone adds a row whenever they work. 28 Nov: Arion added the E-01 and E-02 rows. |
 | M-10 | Release `v1.0.0`, repository public, submit form | Taufiq | Milestone 2 | Must | I-03, M-08, M-09 | 4 Dec | Pending | Publish by midday 4 Dec; deadline 20.10. |
@@ -94,7 +95,7 @@ Every bonus is delivered in full. A bonus with no merged PR by 1 Dec goes to the
 
 | # | Item | Waiting on |
 | --- | --- | --- |
-| 1 | The manual integration check (rows 1 to 23) has no recorded result, and nobody has won White Glacier with 3 lives yet | Taufiq |
+| 1 | The manual integration check (rows 1 to 24) has no recorded result, and nobody has won White Glacier with 3 lives yet | Taufiq |
 | 2 | PRD pending decisions 1 to 4, 6, 7, and 9 to 11 | Taufiq (Asistensi 1 answers, group number) and Asistensi 2 |
 | 3 | Every member needs GNU make | Each member on Windows: `winget install ezwinports.make` (the lead's machine has it since 22 Nov) |
 | 4 | Lanterna has no Windows console backend: from cmd or PowerShell the game opens Lanterna's terminal window (Linux and macOS use the real terminal) | PRD pending #11 |

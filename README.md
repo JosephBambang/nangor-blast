@@ -29,6 +29,7 @@ Status on 1 Dec 2026: every mandatory feature and bonus is in the code with unit
 | B03 Map Maker | Done; main menu option 3, three save slots in `config/custom-1.map` to `custom-3.map` |
 | B04 Local Multiplayer | Done; set `players=2` in `config/game.properties` |
 | B05 Design Patterns | Done: MVC, State, Strategy, Factory, Observer, Command |
+| BXX Difficulty modes | Done; after Start Game choose Creative, Easy, Medium, or Hard (Enter plays Hard, the game of the spec) |
 
 ## Screenshot or Demo
 
@@ -77,7 +78,9 @@ Default controls (player 1): `W A S D` or arrow keys to move, `B` or Space to pl
 
 Player 2 (co-op, `players=2`): arrow keys to move, Enter to place a bomb, `7`, `8`, `9` to select the bomb, `0` to detonate. Use the JavaFX window for co-op: a terminal reports only the last held key, so in the terminal two players cannot hold movement keys at the same time.
 
-Map Maker: arrow keys move the cursor, Space or Enter paints, `Q` and `E` change the brush, `1` to `3` pick the slot, `S` saves, `L` loads, `V` checks the map, `N` starts an empty room, `P` saves and plays, Esc returns to the menu.
+Modes: Start Game asks for the mode. Creative: no damage and no time limit, for trying the whole map. Easy and Medium: enemies at 50% and 75% speed, Mantis with 4 and 6 health. Hard: the rules of the spec.
+
+Map Maker: arrow keys move the cursor, Space or Enter paints, `Q` and `E` change the brush, `1` to `3` pick the slot, `S` saves, `L` loads, `V` checks the map, `N` starts an empty room, `P` saves the map and asks for the mode, Esc returns to the menu.
 
 ## Team and Task Division
 

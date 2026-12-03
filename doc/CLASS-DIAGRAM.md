@@ -5,7 +5,7 @@ IF2010 Object-Oriented Programming 2026 · Map Type D, White Glacier · Mileston
 Structure of the objects in the game. Root package `nangorblast`; source in `src/main/java/nangorblast/`.
 
 - Every diagram is implemented and drawn from the code. Diagrams 4 and 6 were completed on 1 Dec.
-- `core` gained `MapDesigner` and `GameSnapshot.Screen.MAP_EDITOR` on 1 Dec for the Map Maker (B-03); no existing contract changed. Also on 1 Dec, for the GUI: `Entity.direction()` and `Entity.speed()` with default values, and `tiles` and `entities` in `GameSnapshot`.
+- `core` gained `MapDesigner` and `GameSnapshot.Screen.MAP_EDITOR` on 1 Dec for the Map Maker (B-03); no existing contract changed. On 3 Dec, for the BXX difficulty modes: the `Difficulty` enum and `GameSnapshot.difficulty`. Also on 1 Dec, for the GUI: `Entity.direction()` and `Entity.speed()` with default values, and `tiles` and `entities` in `GameSnapshot`.
 
 ## Legend
 
@@ -326,6 +326,18 @@ classDiagram
         RIGHT
         +opposite() Direction
     }
+    class Difficulty {
+        <<enumeration>>
+        CREATIVE
+        EASY
+        MEDIUM
+        HARD
+        +label() String
+        +enemySpeedShare() double
+        +scaledHealth(int) int
+        +invulnerable() boolean
+        +timed() boolean
+    }
     class BombType {
         <<enumeration>>
         NORMAL
@@ -453,6 +465,11 @@ classDiagram
     }
     SessionState <|.. MenuState
     SessionState <|.. HowToPlay
+    class ModeMenu {
+        -Path map
+        -SessionState back
+    }
+    MenuState <|-- ModeMenu
     class MapMaker {
         -MapDesigner designer
         -Path folder
@@ -474,8 +491,8 @@ classDiagram
         <<record>>
         +MapLoader mapLoader
         +MapValidator mapValidator
-        +PlayerFactory playerFactory
-        +EnemyFactory enemyFactory
+        +Function~Difficulty, PlayerFactory~ playerFactory
+        +Function~Difficulty, EnemyFactory~ enemyFactory
         +List~GameSystem~ systems
         +MapDesigner mapDesigner
     }
@@ -675,6 +692,7 @@ classDiagram
     }
     class DefaultPlayerFactory {
         -BombFactory bombs
+        -Difficulty difficulty
         +createPlayer(int, Position) PlayerAgent
     }
     Entity <|-- Player
@@ -889,6 +907,7 @@ classDiagram
     class DefaultEnemyFactory {
         +Set~Integer~ CHASE_INDICES$
         +Arena WHITE_GLACIER_ARENA$
+        -Difficulty difficulty
         +createNormalEnemy(int, Position, MapData) Entity
         +createBoss(Position, MapData) Entity
     }

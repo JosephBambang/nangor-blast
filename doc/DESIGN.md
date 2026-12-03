@@ -218,7 +218,8 @@ The shapes are original drawings in code (`TilePainter`, `EntityPainter`); the g
 - **Motion (GUI)**: an entity glides to the next tile in at most 0.25 s (Mantis 0.12 s), and Mantis leaps in an arc of 0.25 s (Jump Slam); respawns are immediate. The rules use the tile in the snapshot, so a glide is drawing only. Pausing freezes every animation.
 - **HUD**: `hud-timer-low` applies below 30 s. The GUI shows lives as hearts, and the timer and Mantis's health as bars with the number next to them.
 - **Map Maker**: `editor-cursor` inverts the highlighted cell in the CLI and frames it in the GUI. The four lines above the map show the brush, the slot, and the keys in place of the HUD; the CLI shows messages below the panel because they can be longer than it.
-- **Menu**: exactly one `menu-item-selected` at a time.
+- **Menu**: exactly one `menu-item-selected` at a time. The mode menu (BXX) is drawn like the main menu, with the modes described under the logo and Hard highlighted.
+- **Mode (BXX)**: the HUD shows the mode after the timer in the CLI and before the score in the GUI, colored `{colors.exit}` for Creative, `{colors.ice}` for Easy, `{colors.warning}` for Medium, and `{colors.danger}` for Hard. In Creative the timer shows `--`, and in the GUI an empty bar with an infinity sign.
 - **Messages**: `message-error` for invalid input and invalid map errors.
 
 ## Do's and Don'ts

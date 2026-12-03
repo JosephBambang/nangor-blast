@@ -54,6 +54,7 @@ class CoopTest {
         GameSession session = new GameSession(new GameInitializer(Wiring.defaultModules(), 1, 2),
                 TestSupport.config().keyBindings(), TestSupport.WHITE_GLACIER);
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         PlayerAgent one = session.game().players().get(0);
         PlayerAgent two = session.game().players().get(1);
         Position start = two.position();

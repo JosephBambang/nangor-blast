@@ -100,6 +100,7 @@ class MapMakerTest {
         press(Key.DOWN);
         type("eeee ");                  // brush 5: ice on (1,2)
         type("p");
+        press(Key.ENTER);               // Hard
         GameSnapshot s = session.snapshot();
         assertEquals(GameState.PLAYING, s.state(), s.message());
         assertEquals(SpriteId.ICE, s.cell(1, 2));
@@ -107,6 +108,7 @@ class MapMakerTest {
         assertEquals(SpriteId.ICE, session.snapshot().cell(1, 2), "F00.4: the same map again");
         type("p3");                     // pause, Main Menu
         type("1");
+        press(Key.ENTER);               // Hard
         assertEquals(SpriteId.FLOOR, session.snapshot().cell(1, 2), "Start Game plays the configured map");
     }
 

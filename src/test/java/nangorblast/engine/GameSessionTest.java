@@ -52,6 +52,7 @@ class GameSessionTest {
     @Test
     void startGameEntersPlaying() {
         press('1');
+        press(Key.ENTER); // Hard
         GameSnapshot s = session.snapshot();
         assertEquals(GameState.PLAYING, s.state(), "F09.1.2 #3");
         assertEquals(Screen.GAME, s.screen());
@@ -83,6 +84,7 @@ class GameSessionTest {
     @Test
     void closingTheWindowStopsTheProgramFromAnyScreen() {
         press('1');
+        press(Key.ENTER); // Hard
         press(Key.CLOSE);
         assertFalse(session.isRunning());
     }
@@ -90,6 +92,7 @@ class GameSessionTest {
     @Test
     void pauseFreezesTheGameAndResumeContinues() {
         press('1');
+        press(Key.ENTER); // Hard
         session.tick(2.0);
         int before = session.snapshot().timeLeft();
         press('p');
@@ -107,6 +110,7 @@ class GameSessionTest {
     @Test
     void movementKeysMoveThePlayerAndArrowsWorkInSinglePlayer() {
         press('1');
+        press(Key.ENTER); // Hard
         Position start = session.game().player().position();
         press('s'); // down: (1,2) is floor
         session.tick(0.5);
@@ -119,6 +123,7 @@ class GameSessionTest {
     @Test
     void pauseMenuRestartResetsTheGame() {
         press('1');
+        press(Key.ENTER); // Hard
         session.tick(5);
         press(Key.ESCAPE);
         press('2');
@@ -130,6 +135,7 @@ class GameSessionTest {
     @Test
     void pauseMenuReturnsToTheMainMenu() {
         press('1');
+        press(Key.ENTER); // Hard
         press('p');
         press('3');
         assertEquals(Screen.MAIN_MENU, session.snapshot().screen());
@@ -139,6 +145,7 @@ class GameSessionTest {
     @Test
     void timeoutShowsTheGameOverScreenWithTheFinalScore() {
         press('1');
+        press(Key.ENTER); // Hard
         for (int i = 0; i < Rules.START_TIMER_SECONDS + 1; i++) {
             session.tick(1.0);
         }
@@ -155,6 +162,7 @@ class GameSessionTest {
         GameSession broken = new GameSession(new GameInitializer(Wiring.defaultModules(), 1, 1),
                 TestSupport.config().keyBindings(), Path.of("config", "does-not-exist.map"));
         broken.handle(InputEvent.of('1'));
+        broken.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         GameSnapshot s = broken.snapshot();
         assertEquals(Screen.MAIN_MENU, s.screen(), "F00.3 #7");
         assertTrue(s.messageIsError());

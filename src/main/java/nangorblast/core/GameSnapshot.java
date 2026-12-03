@@ -27,6 +27,7 @@ import java.util.Optional;
  * @param lines        body text, for example the How to Play page
  * @param message      status or error line, or empty
  * @param messageIsError whether {@code message} is an error
+ * @param difficulty   the mode of the game (BXX); {@link Difficulty#DEFAULT} when no game is loaded
  */
 public record GameSnapshot(
         long sequence,
@@ -46,7 +47,8 @@ public record GameSnapshot(
         int selectedOption,
         List<String> lines,
         String message,
-        boolean messageIsError) {
+        boolean messageIsError,
+        Difficulty difficulty) {
 
     /** Which screen a view draws. */
     public enum Screen {
@@ -89,9 +91,19 @@ public record GameSnapshot(
         menuOptions = List.copyOf(menuOptions);
         lines = List.copyOf(lines);
         message = Objects.requireNonNullElse(message, "");
+        Objects.requireNonNull(difficulty, "difficulty");
         if (cells.size() != width * height) {
             throw new IllegalArgumentException("cells has " + cells.size() + " entries for " + width + "x" + height);
         }
+    }
+
+    /** A snapshot of the default mode. */
+    public GameSnapshot(long sequence, GameState state, Screen screen, int width, int height, List<SpriteId> cells,
+                        List<SpriteId> tiles, List<EntityView> entities, List<PlayerHud> players,
+                        Optional<BossHud> boss, int score, int timeLeft, String menuTitle, List<String> menuOptions,
+                        int selectedOption, List<String> lines, String message, boolean messageIsError) {
+        this(sequence, state, screen, width, height, cells, tiles, entities, players, boss, score, timeLeft,
+                menuTitle, menuOptions, selectedOption, lines, message, messageIsError, Difficulty.DEFAULT);
     }
 
     /** A snapshot without separate tiles and entities, for views that draw {@code cells} only. */

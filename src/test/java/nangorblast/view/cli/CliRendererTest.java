@@ -54,6 +54,7 @@ class CliRendererTest {
     @Test
     void gameScreenShowsHudAndTheMapWithDesignGlyphs() throws IOException {
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         String text = render(session.snapshot());
         assertTrue(text.contains("LIVES 3"), "lives");
         assertTrue(text.contains("SCORE 0000"), "score");
@@ -69,6 +70,7 @@ class CliRendererTest {
     void eachBombTypeHasItsOwnGlyphOnTheMap() throws IOException {
         // F02.3 #10. Bombs on three floor tiles of row 2: x = 2, 3, and 5.
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         GameSnapshot s = session.snapshot();
         List<SpriteId> cells = new ArrayList<>(s.cells());
         cells.set(s.width() + 2, SpriteId.BOMB_NORMAL);
@@ -84,6 +86,7 @@ class CliRendererTest {
     @Test
     void pauseShowsTheOverlayMenu() throws IOException {
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         session.handle(InputEvent.of('p'));
         String text = render(session.snapshot());
         assertTrue(text.contains("PAUSED"));
@@ -101,6 +104,15 @@ class CliRendererTest {
         assertTrue(text.contains("# P . . I . . . D . . . X #"), text);
         assertTrue(text.contains("The map is valid."), text);
         assertTrue(text.contains("Esc to return to the menu"), text);
+    }
+
+    @Test
+    void theModeMenuDescribesEveryMode() throws IOException {
+        session.handle(InputEvent.of('1'));
+        String text = render(session.snapshot());
+        assertTrue(text.contains("Easy: enemies at half speed, Mantis 4 HP"), text);
+        assertTrue(text.contains("4. Hard"), text);
+        assertTrue(text.contains("N A N G O R"), "under the logo");
     }
 
     @Test

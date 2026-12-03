@@ -12,7 +12,7 @@ Technical plan derived from `PRD.md`. Every stream is implemented; on 1 Dec the 
 | Terminal I/O | Lanterna 3.1.5 | Done. Lanterna has no native Windows console backend: on Windows it opens its own terminal-emulator window; on Linux and macOS it uses the real terminal |
 | GUI (bonus) | JavaFX 21.0.13 (Canvas and `AnimationTimer`) as plain dependencies with an OS classifier | Runs on the lead's laptop (22 Nov); `GuiRendererTest` draws every screen off-screen. The `org.openjfx.javafxplugin` plugin was dropped to avoid a plugin dependency on Gradle 9; the launcher and the test JVM both pass `--enable-native-access=ALL-UNNAMED` |
 | Logging | SLF4J 2.0.17 and Logback 1.5.38, file appender only (`logs/nangor-blast.log`) | Done |
-| Tests | JUnit 6.0.3 (Jupiter API) | Done; 330 tests pass on 1 Dec |
+| Tests | JUnit 6.0.3 (Jupiter API) | Done; 359 tests pass on 3 Dec |
 | Hosting | GitHub `JosephBambang/nangor-blast` | Exists; must be public by 4 Dec |
 
 No other dependency is added without the lead's approval.
@@ -64,8 +64,8 @@ Root package `nangorblast`, under `src/main/java/`. Tests mirror it under `src/t
 
 | Package | Owner | Classes |
 | --- | --- | --- |
-| `core` | Taufiq | Shared contracts only: `Position`, `Direction`, `Grid<T>`, `Entity`, `EntityKind`, `SpriteId`, `Tile`, `TileReaction`, `MoveEffect`, `DamageSource`, `DamageKind`, `BombType`, `PlayerAgent`, `PowerUpReceiver`, `Hostile`, `Collectible`, `GameWorld`, `GameEvent`, `EventBus`, `Events`, `Command`, `InputEvent`, `InputSource`, `View`, `GameSnapshot`, `GameState`, `Rules`, `MapData`, `MapLoader`, `MapValidator`, `MapDesigner`, `PlayerFactory`, `EnemyFactory`, `GameSystem`, `NangorBlastException` and its three subclasses. |
-| `engine` | Taufiq | `Game` (implements `GameWorld`), `GameLoop`, `Runner`, `GameSession`, `SessionState`, `MenuState` and the screens in `States`, `MapMaker`, `GameInitializer`, `GameModules`, `Wiring`, `ScoreKeeper`, `GameTimer`, `EndCondition`, `SnapshotBuilder`, `GameConfig`, `EventLogger`. |
+| `core` | Taufiq | Shared contracts only: `Position`, `Direction`, `Grid<T>`, `Entity`, `EntityKind`, `SpriteId`, `Tile`, `TileReaction`, `MoveEffect`, `DamageSource`, `DamageKind`, `BombType`, `PlayerAgent`, `PowerUpReceiver`, `Hostile`, `Collectible`, `GameWorld`, `GameEvent`, `EventBus`, `Events`, `Command`, `InputEvent`, `InputSource`, `View`, `GameSnapshot`, `GameState`, `Rules`, `MapData`, `MapLoader`, `MapValidator`, `MapDesigner`, `Difficulty`, `PlayerFactory`, `EnemyFactory`, `GameSystem`, `NangorBlastException` and its three subclasses. |
+| `engine` | Taufiq | `Game` (implements `GameWorld`), `GameLoop`, `Runner`, `GameSession`, `SessionState`, `MenuState` and the screens in `States` (including `ModeMenu`), `MapMaker`, `GameInitializer`, `GameModules`, `Wiring`, `ScoreKeeper`, `GameTimer`, `EndCondition`, `SnapshotBuilder`, `GameConfig`, `EventLogger`. |
 | `input` | Taufiq | `KeyBindings`, `Commands` (`Move`, `PlaceBomb`, `SelectBomb`, `Detonate`), `Action`. |
 | `view` | Taufiq | `Palette` (glyphs and colors from `DESIGN.md`) and `HudText`, shared by both views. |
 | `view.cli` | Taufiq | `CliView`, `CliRenderer`: map, HUD, menu, how-to-play, pause, and end screens. |
@@ -160,7 +160,7 @@ All six patterns are in the code, and on 1 Dec every class named in the table ab
 | Open/Closed | A new tile, attack, bomb, or view is a new class; `engine` is not edited |
 | Liskov Substitution | Any `Bomb`, `Tile`, or `Enemy` subtype works wherever the base type is used; `Hatchling` is a valid `NormalEnemy` |
 | Interface Segregation | Streams receive the narrow `GameWorld` view they need, not the whole `Game` |
-| Dependency Inversion | Streams depend on `core` interfaces; `engine` injects implementations through `Wiring` |
+| Dependency Inversion | Streams depend on `core` interfaces; the mode reaches the streams as a `core.Difficulty` given to `DefaultEnemyFactory` and `DefaultPlayerFactory`, never as a global setting; `engine` injects implementations through `Wiring` |
 
 ## Implementation Plan
 
@@ -179,6 +179,7 @@ Points are rough effort estimates (1 point is about half a day). Phase dates and
 | C-07 | Input mapping; menu, how-to-play, pause, and end screens | 2 | C-04 | Menu rules F09.1.2 pass; pause freezes all timers; resume, restart, and back-to-menu work. |
 | C-08 | Distinct bomb sprites (F02.3 #10) | 1 | C-06 | `SpriteId` has one value per `BombType` in place of `BOMB`; `Palette`, `DESIGN.md`, and `CLASS-DIAGRAM.md` give each its own glyph; `CliRendererTest` shows three different glyphs. This is a `core` change made by the lead. |
 | B-01 | JavaFX view | 5 | C-02 | The full game is playable in a window from the same `GameSnapshot`; the CLI still works. |
+| BX-01 | Difficulty modes (BXX creativity bonus) | 2 | I-02 | Creative, Easy, Medium, and Hard as in US-BXX; Hard is the default and unchanged; every mode rule has a test. |
 | B-05 | Pattern audit: five patterns documented with code locations | 1 | I-02 | The design-pattern table above matches the code; the text is ready for the buklet. |
 
 ### Player & Arsenal: Arthuro

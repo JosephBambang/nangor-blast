@@ -21,6 +21,16 @@ public class Spiderling implements AttackPattern {
     public static final double DURATION_SECONDS = 1.0;
 
     private final List<Hatchling> summoned = new ArrayList<>();
+    private final double hatchlingSpeed;
+
+    public Spiderling() {
+        this(NormalEnemy.BASE_SPEED);
+    }
+
+    /** Summons Hatchlings that walk at {@code hatchlingSpeed} tiles per second (BXX modes). */
+    public Spiderling(double hatchlingSpeed) {
+        this.hatchlingSpeed = hatchlingSpeed;
+    }
 
     @Override
     public boolean canUse(BossEnemy boss, GameWorld world) {
@@ -37,12 +47,12 @@ public class Spiderling implements AttackPattern {
     public void execute(BossEnemy boss, GameWorld world) {
         int count = boss.phase() >= 2 ? SUMMONS_PHASE_TWO : SUMMONS;
         for (int i = 0; i < count; i++) {
-            Hatchling probe = new Hatchling(boss.position());
+            Hatchling probe = new Hatchling(boss.position(), hatchlingSpeed);
             Optional<Position> free = world.nearestFreeTile(boss.position(), probe);
             if (free.isEmpty()) {
                 return; // no room left near the boss
             }
-            Hatchling hatchling = new Hatchling(free.get());
+            Hatchling hatchling = new Hatchling(free.get(), hatchlingSpeed);
             summoned.add(hatchling);
             world.spawn(hatchling);
         }

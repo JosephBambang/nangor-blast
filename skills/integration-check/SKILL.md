@@ -26,7 +26,7 @@ Play the integrated build from `main` and check it against the acceptance criter
 | # | Story | Steps | Expected |
 | --- | --- | --- | --- |
 | 1 | US-01 | Start the game. Press `x`. | Menu shows Start Game, How to Play, Map Maker, Exit; `x` shows an error and the menu stays. |
-| 2 | US-01 | Press `2`, then Esc. Press `1`. | How to Play lists the keys from `config/game.properties`; Start Game shows the White Glacier map, 1 player, 5 enemies, Mantis, `SCORE 0000`, `TIME 300`. |
+| 2 | US-01 | Press `2`, then Esc. Press `1`, then Enter. | How to Play lists the keys from `config/game.properties`; Start Game asks for the mode with Hard highlighted, and Enter shows the White Glacier map, 1 player, 5 enemies, Mantis, `SCORE 0000`, `TIME 300`. |
 | 3 | US-02 | Walk into a wall, a block, and an enemy. | The player does not enter any of them. |
 | 4 | US-03 | Press `B` on a floor tile, step off, try to step back on. Wait. | A bomb appears with the Normal glyph; re-entry is refused, and the push kicks the bomb away if the tile behind it is free (B02); it explodes after 3 s in a plus shape for 0.5 s and frees the capacity. |
 | 5 | US-03 | Place a bomb next to a Destructible Block `D`. | The block is destroyed; the explosion stops there; the tile becomes walkable. |
@@ -58,6 +58,7 @@ Play the integrated build from `main` and check it against the acceptance criter
 | 21 | US-B03 | Menu option 3. `N` for an empty room, `V`, `S`. `Esc`, `3` again, paint a valid map (arrows, Space, `Q`/`E`), `V`, `S`, `N`, `L`, `P`. | The invalid map is refused with the reason; the valid one plays. |
 | 22 | US-B04 | Set `players=2`, play with both keymaps at once in `make run-gui` (a terminal repeats only the last held key). | Separate lives and power-ups; shared score and timer; `LOSE` only when both are out; `WIN` when one active player reaches the exit after the boss falls. |
 | 23 | US-B05 | Compare the design-pattern table in `doc/ARCHITECTURE.md` with the code. | Every listed class exists and plays the stated role. |
+| 24 | US-BXX | Play one game in each mode: Creative (stand in your own blast, wait past 300 s), Easy, Medium. Restart once. | Creative: no life is lost and the game does not end on time, a win has no bonus; Easy and Medium: enemies visibly slower, Mantis HP 4/4 and 6/6; restart keeps the mode; the HUD names the mode. |
 
 ## Output
 

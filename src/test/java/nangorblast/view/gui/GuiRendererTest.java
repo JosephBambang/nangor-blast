@@ -91,6 +91,7 @@ class GuiRendererTest {
         save("6-map-maker", draw(session.snapshot()));
         session.handle(InputEvent.of(InputEvent.Key.ESCAPE));
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         save("3-game", draw(session.snapshot()));
         session.handle(InputEvent.of('p'));
         GameSnapshot paused = session.snapshot();
@@ -207,8 +208,33 @@ class GuiRendererTest {
     }
 
     @Test
+    void theModeMenuAndCreativeDraw() throws Exception {
+        session.handle(InputEvent.of('1'));
+        save("8-mode-menu", draw(session.snapshot()));
+        WritableImage hard = draw(playing('4'));
+        WritableImage creative = draw(playing('1'));
+        save("9-creative", creative);
+        int timerRow = (int) (GuiRenderer.PAD + GuiRenderer.HUD_LINE / 2 - 4);
+        int different = 0;
+        for (int x = 0; x < (int) GuiRenderer.WIDTH; x++) {
+            if (hard.getPixelReader().getArgb(x, timerRow) != creative.getPixelReader().getArgb(x, timerRow)) {
+                different++;
+            }
+        }
+        assertTrue(different > 40, "the timer row shows the mode and no time limit");
+    }
+
+    private static GameSnapshot playing(char mode) throws Exception {
+        GameSession fresh = GameSession.fromConfig(Wiring.defaultModules(), GameConfig.load(GameConfig.DEFAULT_PATH));
+        fresh.handle(InputEvent.of('1'));
+        fresh.handle(InputEvent.of(mode));
+        return fresh.snapshot();
+    }
+
+    @Test
     void mapTilesUseTheDesignColors() throws Exception {
         session.handle(InputEvent.of('1'));
+        session.handle(InputEvent.of(InputEvent.Key.ENTER)); // Hard
         WritableImage image = draw(session.snapshot());
         // Top-left map tile is a wall: its raised top face is filled with {colors.wall}.
         int x = (int) (Projection.x(0) + Projection.TILE / 2);

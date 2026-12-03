@@ -1,7 +1,9 @@
 package nangorblast.enemy;
 
+import java.util.Objects;
 import java.util.Set;
 
+import nangorblast.core.Difficulty;
 import nangorblast.core.EnemyFactory;
 import nangorblast.core.Entity;
 import nangorblast.core.MapData;
@@ -30,16 +32,32 @@ public class DefaultEnemyFactory implements EnemyFactory {
     /** Radius of the square arena used when the boss spawn is not inside {@link #WHITE_GLACIER_ARENA}. */
     public static final int FALLBACK_ARENA_RADIUS = 3;
 
+    private final Difficulty difficulty;
+
+    /** The enemies of the spec (Hard). */
+    public DefaultEnemyFactory() {
+        this(Difficulty.DEFAULT);
+    }
+
+    /** Enemies for a mode of the BXX bonus: slower Normal Enemies and Hatchlings, and a weaker Mantis. */
+    public DefaultEnemyFactory(Difficulty difficulty) {
+        this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
+    }
+
+    private double enemySpeed() {
+        return NormalEnemy.BASE_SPEED * difficulty.enemySpeedShare();
+    }
+
     @Override
     public Entity createNormalEnemy(int index, Position spawn, MapData map) {
         PatrolBehavior patrol = PatrolBehavior.alongLongestLine(spawn, map.tiles());
         EnemyBehavior behavior = CHASE_INDICES.contains(index) ? new ChaseBehavior(patrol) : patrol;
-        return new NormalEnemy(spawn, behavior);
+        return new NormalEnemy(spawn, behavior, enemySpeed());
     }
 
     @Override
     public Entity createBoss(Position spawn, MapData map) {
-        return new Mantis(spawn, arenaFor(spawn, map));
+        return new Mantis(spawn, arenaFor(spawn, map), difficulty.scaledHealth(Mantis.MAX_HEALTH), enemySpeed());
     }
 
     /** {@link #WHITE_GLACIER_ARENA} if it holds the boss spawn, otherwise a square around the spawn. */

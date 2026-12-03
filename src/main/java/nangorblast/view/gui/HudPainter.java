@@ -7,6 +7,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
 import nangorblast.core.BombType;
+import nangorblast.core.Difficulty;
 import nangorblast.core.GameSnapshot;
 import nangorblast.core.GameSnapshot.BossHud;
 import nangorblast.core.GameSnapshot.PlayerHud;
@@ -53,11 +54,38 @@ final class HudPainter {
     private void timerRow(GraphicsContext g, GameSnapshot s, double y) {
         boolean low = HudText.timeIsLow(s);
         label(g, "TIME", y);
-        bar(g, y, s.timeLeft() / (double) Rules.START_TIMER_SECONDS, low ? DANGER : Color.web(Palette.ICE));
-        text(g, String.format("%3d", s.timeLeft()), BAR_LEFT + BAR_WIDTH + 12, y, low ? DANGER : TEXT);
+        if (s.difficulty().timed()) {
+            bar(g, y, s.timeLeft() / (double) Rules.START_TIMER_SECONDS, low ? DANGER : Color.web(Palette.ICE));
+            text(g, String.format("%3d", s.timeLeft()), BAR_LEFT + BAR_WIDTH + 12, y, low ? DANGER : TEXT);
+        } else {
+            bar(g, y, 0, TRACK); // Creative (BXX): no time limit
+            infinity(g, BAR_LEFT + BAR_WIDTH / 2, y);
+            text(g, " --", BAR_LEFT + BAR_WIDTH + 12, y, MUTED);
+        }
+        g.setTextAlign(TextAlignment.RIGHT);
+        g.setFill(modeColor(s.difficulty()));
+        g.fillText(s.difficulty().label(), RIGHT - 118, y);
         g.setTextAlign(TextAlignment.RIGHT);
         g.setFill(TEXT);
         g.fillText("SCORE " + String.format("%04d", s.score()), RIGHT, y);
+    }
+
+    /** Creative is green, Easy cool, Medium yellow, Hard red, like the danger it means. */
+    private static Color modeColor(Difficulty d) {
+        return Color.web(switch (d) {
+            case CREATIVE -> Palette.EXIT;
+            case EASY -> Palette.ICE;
+            case MEDIUM -> Palette.WARNING;
+            case HARD -> Palette.DANGER;
+        });
+    }
+
+    /** The sign for no limit, drawn so it does not depend on the font. */
+    private static void infinity(GraphicsContext g, double x, double y) {
+        g.setStroke(Color.web(Palette.EXIT));
+        g.setLineWidth(2);
+        g.strokeOval(x - 12, y - 5, 12, 10);
+        g.strokeOval(x, y - 5, 12, 10);
     }
 
     private void playerRow(GraphicsContext g, PlayerHud p, boolean coop, double y) {

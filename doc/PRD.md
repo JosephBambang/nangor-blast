@@ -109,6 +109,7 @@ As a player, I want to pause and restart so that I control the session.
 - **US-B03 Map Maker:** AC: a player can create or edit a map, the map passes F00.3 validation before it can be played, and maps can be saved and loaded.
 - **US-B04 Local Multiplayer:** AC: two players with separate key mappings, lives, and power-ups share one map, score, and timer; `LOSE` when both are out of lives or time is up; `WIN` when all bosses are defeated and one active player reaches the exit.
 - **US-B05 Design Patterns:** AC: five patterns are implemented, each with a stated purpose, a reason, and code locations in `ARCHITECTURE.md` and the buklet.
+- **US-BXX Difficulty modes:** As a player, I want to pick how hard the game is so that I can learn it and still reach the win screen. AC: after Start Game, a menu offers Creative, Easy, Medium, and Hard, with Hard highlighted; Hard plays every rule of this PRD unchanged. Easy and Medium move Normal Enemies and Hatchlings at 50% and 75% of their speed and give Mantis 4 and 6 health. In Creative the player takes no damage of any kind, the timer does not run, and a win gets no bonus. Restart keeps the mode.
 
 ## 5. Functional Requirements
 
@@ -126,6 +127,7 @@ As a player, I want to pause and restart so that I control the session.
 | FR-09 | Menu, the five game states, the parallel game process, game over check, and pause. | F09 |
 | FR-10 | Validate every user input; invalid input never crashes the game. | Pedoman 1 |
 | FR-B1 to FR-B5 | Bonus features as in the bonus stories above. | B01 to B05 |
+| FR-BX | Difficulty modes as in US-BXX. | BXX |
 
 ## 6. Non-Functional Requirements
 
@@ -141,7 +143,7 @@ As a player, I want to pause and restart so that I control the session.
 
 ## 7. Scope
 
-- **In scope:** F00 to F09 for White Glacier and Mantis; bonuses B01 to B05 in full; Milestone 2 deliverables (source release, buklet, log activity).
+- **In scope:** F00 to F09 for White Glacier and Mantis; bonuses B01 to B05 in full; the BXX creativity bonus with four difficulty modes; Milestone 2 deliverables (source release, buklet, log activity).
 - **Out of scope:** the other four maps and their bosses, Water, Lava, Laser, Switch, and Gate mechanics, online multiplayer, sound, save games.
 - **Done:** Milestone 1 (repository link, class-diagram PDF, task-division PDF, assistant invited).
 
@@ -172,3 +174,4 @@ Pending: Taufiq records any answers given at Asistensi 1 and closes the matching
 | 1 Dec 2026 | Main menu: Map Maker (B03) is option 3 and Exit is option 4. |
 | 1 Dec 2026 | The GUI draws shapes with smooth movement in place of the CLI glyphs (B01). Taufiq approved the added snapshot data in `core`. |
 | 1 Dec 2026 | The GUI is drawn in 2.5D: raised blocks, depth order, shadows, reflections (B01). |
+| 3 Dec 2026 | BXX creativity bonus added by Taufiq: Creative, Easy, Medium, and Hard modes (US-BXX); Hard stays the default and the game of the spec. |

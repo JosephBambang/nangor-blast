@@ -13,7 +13,7 @@ public final class HudText {
     private HudText() {
     }
 
-    /** Lives, score, timer, and selected bomb (F02.3 #3, F08.1 #4, F09.3). */
+    /** Lives, score, timer, and the mode (F08.1 #4, F09.3, BXX); Creative has no timer. */
     public static String statusLine(GameSnapshot s) {
         StringBuilder line = new StringBuilder();
         List<PlayerHud> players = s.players();
@@ -26,7 +26,8 @@ public final class HudText {
             }
         }
         line.append("   SCORE ").append(String.format("%04d", s.score()));
-        line.append("   TIME ").append(String.format("%3d", s.timeLeft()));
+        line.append("   TIME ").append(s.difficulty().timed() ? String.format("%3d", s.timeLeft()) : " --");
+        line.append("   ").append(s.difficulty().label());
         return line.toString().trim();
     }
 
@@ -73,6 +74,6 @@ public final class HudText {
     }
 
     public static boolean timeIsLow(GameSnapshot s) {
-        return s.screen() != GameSnapshot.Screen.MAP_EDITOR && s.timeLeft() < Palette.LOW_TIME_SECONDS;
+        return s.screen() != GameSnapshot.Screen.MAP_EDITOR && s.difficulty().timed() && s.timeLeft() < Palette.LOW_TIME_SECONDS;
     }
 }

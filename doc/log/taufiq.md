@@ -31,3 +31,5 @@ Taufiq Muhammad Arif / 18225018
 | 1 December 2026 | Redesigned the JavaFX view: drawn tiles and characters, smooth movement, hearts and bars in the HUD (B-01) | 320 tests, 0 failures; the manual check in the window is open |
 | 1 December 2026 | Changed the JavaFX view to 2.5D: raised blocks, depth order, shadows, reflections, and Mantis's leap (B-01) | 330 tests, 0 failures; the manual check in the window is open |
 | 3 December 2026 | Added the difficulty modes Creative, Easy, Medium, and Hard as the BXX creativity bonus (BX-01) | 359 tests, 0 failures; Hard stays the default and the game of the spec |
+| 4 December 2026 | Ran the manual integration check (rows 1 to 24) with every bonus on | Every row passes; all tasks in `TODO.md` marked Done |
+| 4 December 2026 | Added the buklet and the combined log activity to `doc/` and prepared the `v1.0.0` release (M-08, M-09, M-10) | `doc/K2_F_Buklet.pdf` (A5, 14 pages) and `doc/K2_F_Log_Activity.pdf` |

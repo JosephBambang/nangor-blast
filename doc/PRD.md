@@ -23,7 +23,7 @@ Four people build the game in about three weeks against two fixed deadlines. Mil
 
 - **Player:** one person at a keyboard controlling Deeper (two people in the co-op bonus).
 - **Assessors:** the course assistants, who read the code, the class diagram, and the buklet, and watch the demo.
-- **Builders:** the group. Pending: Taufiq records the group number.
+- **Builders:** Group F, class K2.
 
 | NIM | Name | Role |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ As a player, I want to pause and restart so that I control the session.
 
 | # | Question | Owner | Resolve by |
 | --- | --- | --- | --- |
-| 1 | Group number for the buklet cover and the README | Taufiq | 25 Nov |
+| 1 | Group number for the buklet cover and the README | Decided 4 Dec: Group F, class K2 | Done |
 | 2 | Does one simulation thread plus input and render threads satisfy the concurrency requirement? | Asistensi 2 | 3 Dec |
 | 3 | Do Normal Enemies and Hatchlings slide on Ice Tiles? The spec names only the player. | Asistensi 2. Proposed default until then, awaiting Taufiq's confirmation: ice affects the player only | 3 Dec |
 | 4 | Must Hatchlings be defeated to win? | Asistensi 2. Proposed default until then, awaiting Taufiq's confirmation: Hatchlings are not `requiredForWin` | 3 Dec |

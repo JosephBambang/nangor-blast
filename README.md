@@ -2,7 +2,7 @@
 
 A real-time Bomberman game for the terminal, written in Java, where one player guides Deeper through White Glacier, defeats five enemies and the boss Mantis, and reaches the exit before the 300-second timer runs out.
 
-Course project for IF2010 Object-Oriented Programming 2026, map Type D (White Glacier). Group number: pending.
+Course project for IF2010 Object-Oriented Programming 2026, map Type D (White Glacier). Group F, class K2.
 
 ## Problem Solved
 
